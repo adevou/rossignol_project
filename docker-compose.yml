@@ -1,0 +1,68 @@
+services:
+  # Odoo Backend Service
+  # --------
+  web:
+    image: liksoft/likos:v16-0-4
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - 4300:8069
+    volumes:
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+    environment:
+      - HOST=db
+      - USER=sedana
+      - PASSWORD=sedana
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=sedana
+      - POSTGRES_USER=sedana
+      - POSTGRES_DB=postgres
+    volumes:
+      - dev-app-db:/var/lib/postgresql/data
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      - web
+    ports:
+      - 3000:3000
+    environment:
+      - NEXT_PUBLIC_API_URL=/api/v1
+      - ODOO_API_URL=http://web:8069
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+  # Redis Cache (for JWT sessions)
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - 6379:6379
+    volumes:
+      - redis-data:/data
+
+  # Adminer (optional - database admin)
+  # adminer:
+  #   image: adminer
+  #   restart: always
+  #   ports :
+  #     - 6101:8080
+  #   depends_on:
+  #     - db
+
+volumes:
+  dev-app-db:
+  redis-data:

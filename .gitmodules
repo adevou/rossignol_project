@@ -1,0 +1,6 @@
+[submodule "addons/rossignol_booking"]
+	path = addons/rossignol_booking
+	url = git@github.com:adevou/rossignol_booking.git
+[submodule "frontend"]
+	path = frontend
+	url = git@github.com:adevou/rossignol-frontend.git
