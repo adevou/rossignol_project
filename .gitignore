@@ -11,17 +11,28 @@ frontend/out/
 frontend/build/
 dist/
 
+# Cloudflare Tunnel credentials (ne jamais committer)
+config/cloudflared/credentials.json
+config/cloudflared/config.yml
+
 # Environment files
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production
 frontend/.env
 frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
 frontend/.env.production.local
+
+# SSL Certificates (NEVER commit these!)
+*.pem
+ssl/
+config/ssl/
+letsencrypt/
 
 # Debug logs
 npm-debug.log*

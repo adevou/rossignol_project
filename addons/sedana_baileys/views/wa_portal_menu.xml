@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sedana_wa_portal_root"
+              name="SEDANA WA Portal"
+              sequence="5"
+              groups="sedana_baileys.group_sedana_wa_support,sedana_baileys.group_sedana_wa_admin,base.group_system"/>
+
+    <menuitem id="menu_sedana_wa_portal_tenants"
+              name="Clients"
+              parent="menu_sedana_wa_portal_root"
+              action="action_sedana_whatsapp_tenant"
+              sequence="10"
+              groups="sedana_baileys.group_sedana_wa_admin,base.group_system"/>
+
+    <menuitem id="menu_sedana_wa_portal_sessions"
+              name="Sessions"
+              parent="menu_sedana_wa_portal_root"
+              action="action_sedana_whatsapp_session_hub"
+              sequence="20"
+              groups="sedana_baileys.group_sedana_wa_support,sedana_baileys.group_sedana_wa_admin,base.group_system"/>
+
+    <menuitem id="menu_sedana_wa_portal_logs"
+              name="Journal messages"
+              parent="menu_sedana_wa_portal_root"
+              action="action_sedana_whatsapp_message_log"
+              sequence="30"
+              groups="sedana_baileys.group_sedana_wa_support,sedana_baileys.group_sedana_wa_admin,base.group_system"/>
+
+    <menuitem id="menu_sedana_wa_portal_settings"
+              name="Configuration Cloud API"
+              parent="menu_sedana_wa_portal_root"
+              action="action_sedana_baileys_settings"
+              sequence="40"
+              groups="sedana_baileys.group_sedana_wa_admin,base.group_system"/>
+</odoo>

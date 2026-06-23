@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sedana_whatsapp_session_hub_tree" model="ir.ui.view">
+        <field name="name">sedana.whatsapp.session.hub.tree</field>
+        <field name="model">sedana.whatsapp.session</field>
+        <field name="arch" type="xml">
+            <tree create="false" delete="false">
+                <field name="phone"/>
+                <field name="tenant_code"/>
+                <field name="state"/>
+                <field name="message_channel"/>
+                <field name="last_activity"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sedana_whatsapp_session_hub_form" model="ir.ui.view">
+        <field name="name">sedana.whatsapp.session.hub.form</field>
+        <field name="model">sedana.whatsapp.session</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_force_global_menu" type="object" string="Forcer GLOBAL MENU"
+                            groups="sedana_baileys.group_sedana_wa_admin"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="phone"/>
+                        <field name="tenant_code"/>
+                        <field name="state"/>
+                        <field name="message_channel"/>
+                        <field name="last_activity"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sedana_whatsapp_session_hub" model="ir.actions.act_window">
+        <field name="name">Sessions WhatsApp</field>
+        <field name="res_model">sedana.whatsapp.session</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('active', '=', True)]</field>
+    </record>
+</odoo>

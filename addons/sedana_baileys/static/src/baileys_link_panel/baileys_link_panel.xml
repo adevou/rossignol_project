@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sedana_baileys.BaileysLinkPanelField" owl="1">
+        <div class="o_baileys_link_panel">
+            <div class="o_baileys_link_panel__header">
+                <div class="o_baileys_link_panel__status">
+                    <span t-attf-class="o_baileys_badge {{ state.connected ? 'o_baileys_badge--ok' : 'o_baileys_badge--warn' }}">
+                        <i t-attf-class="fa {{ state.connected ? 'fa-check-circle' : 'fa-whatsapp' }} me-1"/>
+                        <t t-if="state.connected">Connecté</t>
+                        <t t-else="">Non connecté</t>
+                    </span>
+                    <span class="o_baileys_link_panel__message" t-esc="state.message"/>
+                    <span t-if="state.connectedPhone" class="o_baileys_link_panel__phone" t-esc="state.connectedPhone"/>
+                </div>
+                <div class="o_baileys_link_panel__actions">
+                    <button type="button" class="btn btn-sm btn-secondary"
+                            t-att-disabled="state.loading"
+                            t-on-click="onRefresh">
+                        <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }} me-1"/>
+                        Actualiser
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            t-att-disabled="state.loading or state.connected"
+                            t-on-click="onResetSession">
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <ul class="nav nav-tabs o_baileys_link_panel__tabs">
+                <li class="nav-item">
+                    <a href="#" t-attf-class="nav-link {{ state.activeTab === 'qr' ? 'active' : '' }}"
+                       t-on-click.prevent="setTabQr">
+                        QR code
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" t-attf-class="nav-link {{ state.activeTab === 'code' ? 'active' : '' }}"
+                       t-on-click.prevent="setTabCode">
+                        Code de liaison
+                    </a>
+                </li>
+            </ul>
+
+            <div class="o_baileys_link_panel__body">
+                <div t-if="state.activeTab === 'qr'" class="o_baileys_link_panel__qr">
+                    <p class="text-muted mb-2">
+                        WhatsApp → Appareils liés → Scanner un QR code
+                    </p>
+                    <div t-if="state.qrDataUrl" class="o_baileys_link_panel__qr_image_wrap">
+                        <img t-att-src="state.qrDataUrl" alt="QR WhatsApp" class="o_baileys_link_panel__qr_image"/>
+                    </div>
+                    <div t-else="" class="o_baileys_link_panel__placeholder">
+                        <i class="fa fa-qrcode fa-2x mb-2 text-muted"/>
+                        <p class="text-muted mb-0">
+                            QR en cours de génération… Actualisation automatique toutes les 8 s.
+                        </p>
+                    </div>
+                </div>
+
+                <div t-if="state.activeTab === 'code'" class="o_baileys_link_panel__code">
+                    <p class="text-muted mb-3">
+                        WhatsApp → Appareils liés → Lier avec un numéro de téléphone
+                    </p>
+                    <div class="o_baileys_link_panel__code_form">
+                        <input type="tel" class="form-control"
+                               placeholder="+22890123456"
+                               t-att-value="state.linkPhone"
+                               t-on-input="onPhoneInput"/>
+                        <button type="button" class="btn btn-primary"
+                                t-att-disabled="state.loading or !state.linkPhone"
+                                t-on-click="onRequestPairingCode">
+                            Obtenir le code
+                        </button>
+                    </div>
+                    <div t-if="state.pairingCodeFormatted" class="o_baileys_link_panel__pairing_code">
+                        <div class="o_baileys_link_panel__pairing_value" t-esc="state.pairingCodeFormatted"/>
+                        <p t-if="state.pairingPhone" class="text-muted mt-2 mb-0">
+                            Numéro : <t t-esc="state.pairingPhone"/>
+                        </p>
+                        <p class="text-muted mt-2 mb-0">
+                            Le code expire rapidement — saisissez-le dans l’app WhatsApp.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="state.error" class="alert alert-danger mt-2 mb-0" role="alert" t-esc="state.error"/>
+        </div>
+    </t>
+
+</templates>

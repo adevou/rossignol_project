@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sedana_baileys_settings_form" model="ir.ui.view">
+        <field name="name">sedana.baileys.settings.form</field>
+        <field name="model">sedana.baileys.settings</field>
+        <field name="arch" type="xml">
+            <form string="Configuration WhatsApp Pro">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>WhatsApp Pro</h1>
+                        <p class="text-muted">
+                            Liez votre numéro WhatsApp par QR code ou par code de liaison.
+                        </p>
+                    </div>
+
+                    <group string="Connexion WhatsApp">
+                        <field name="status_message" widget="baileys_link_panel" nolabel="1" colspan="2"/>
+                        <field name="status_connected" invisible="1"/>
+                        <field name="status_phone" invisible="1"/>
+                        <field name="status_qr_pending" invisible="1"/>
+                        <field name="qr_data_url" invisible="1"/>
+                        <field name="qr_image" invisible="1"/>
+                        <field name="pairing_code" invisible="1"/>
+                        <field name="pairing_code_display" invisible="1"/>
+                        <field name="link_phone" invisible="1"/>
+                    </group>
+
+                    <group>
+                        <group string="Activation">
+                            <field name="enabled"/>
+                            <field name="otp_required"/>
+                        </group>
+                        <group string="Service WhatsApp Pro">
+                            <field name="service_url" placeholder="http://baileys:3002"/>
+                            <field name="api_key" widget="password"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="URLs publiques">
+                            <field name="booking_url" placeholder="https://rossignol-karaoke.com/reservation"/>
+                            <field name="payment_url" placeholder="https://rossignol-karaoke.com/paiement"/>
+                            <field name="odoo_public_url" placeholder="https://api.rossignol-karaoke.com"/>
+                        </group>
+                        <group string="Sécurité">
+                            <field name="booking_token_secret" widget="password"
+                                   placeholder="Laisser vide pour ne pas modifier"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_save" string="Enregistrer" type="object" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sedana_baileys_settings" model="ir.actions.act_window">
+        <field name="name">Configuration WhatsApp Pro</field>
+        <field name="res_model">sedana.baileys.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,140 @@
+import {
+  BookOpen,
+  Boxes,
+  Code2,
+  Container,
+  Database,
+  Globe,
+  Home,
+  Layers,
+  Lock,
+  Map,
+  MessageCircle,
+  Plug,
+  Route,
+  Server,
+  Settings,
+  Shield,
+  Users,
+  Workflow,
+} from 'lucide-react';
+import type { DocsAppsConfig } from 'docs-apps';
+
+export const config: DocsAppsConfig = {
+  project: {
+    organization: 'SEDANA',
+    title: 'SEDANA WA Portal — Documentation technique',
+    summary:
+      'Plateforme WhatsApp Business multi-client : hub central SEDANA, routage vers backends métier (Rossignol, SEED, AYAEL…), sessions, 360dialog Cloud API, tunnel Cloudflare.',
+    eyebrow: 'Cahier de spécifications & guide développeur',
+    logoInitials: 'WA',
+    meta: [
+      { label: 'Version', value: '1.0.0' },
+      { label: 'Date', value: 'Juin 2026' },
+      { label: 'Produit', value: 'SEDANA WA Portal' },
+      { label: 'Domaine', value: 'sedana.cc' },
+    ],
+    stats: [
+      { value: '1', label: 'Numéro WABA hub' },
+      { value: 'N', label: 'Clients routés' },
+      { value: '24h', label: 'Fenêtre service' },
+      { value: '360dialog', label: 'BSP Meta' },
+    ],
+  },
+  theme: {
+    brand: '#0d4f4f',
+    brandDark: '#083838',
+    accent: '#25D366',
+    ink: '#0d4f4f',
+    muted: '#64748b',
+    line: '#e2e8f0',
+    paper: '#ffffff',
+    wash: '#f0fdf4',
+  },
+  homeContentId: '01-contexte-objectifs',
+  navigation: [
+    { id: 'home', label: "Vue d'ensemble", path: '/', icon: Home, kind: 'home' },
+    {
+      id: 'specs',
+      label: 'Spécifications',
+      kind: 'group',
+      children: [
+        { id: 'ctx', label: 'Contexte & objectifs', contentId: '01-contexte-objectifs', icon: BookOpen },
+        { id: 'perim', label: 'Périmètre fonctionnel', contentId: '02-perimetre-fonctionnel', icon: Layers },
+        { id: 'rules', label: 'Règles de gestion', contentId: '03-regles-gestion', icon: Workflow },
+        { id: 'journeys', label: 'Parcours WhatsApp', contentId: '04-parcours-whatsapp', icon: Map },
+        { id: 'sessions', label: 'Sessions & routage', contentId: '10-routing-sessions', icon: Route },
+      ],
+    },
+    {
+      id: 'tech',
+      label: 'Architecture technique',
+      kind: 'group',
+      children: [
+        { id: 'arch', label: 'Architecture globale', contentId: '05-architecture', icon: Boxes },
+        { id: 'stack', label: 'Stack technologique', contentId: '06-stack-technique', icon: Server },
+        { id: 'data', label: 'Modèle de données', contentId: '07-modele-donnees', icon: Database },
+        { id: 'hub-api', label: 'API Hub SEDANA', contentId: '08-api-hub', icon: Code2 },
+        { id: 'client-api', label: 'API clients métier', contentId: '09-api-clients', icon: Globe },
+        { id: 'security', label: 'Sécurité', contentId: '12-securite', icon: Shield },
+      ],
+    },
+    {
+      id: 'product',
+      label: 'Produit & intégrations',
+      kind: 'group',
+      children: [
+        { id: 'portal', label: 'Portal admin', contentId: '13-portal-admin', icon: Users },
+        { id: '360', label: '360dialog / Meta', contentId: '11-integrations-360dialog', icon: MessageCircle },
+        { id: 'module', label: 'Modules Odoo', contentId: '16-modules-odoo', icon: Settings },
+        { id: 'docker', label: 'Docker & déploiement', contentId: '14-docker-deploiement', icon: Container },
+      ],
+    },
+    {
+      id: 'ops',
+      label: 'Exploitation',
+      kind: 'group',
+      children: [
+        { id: 'dev', label: 'Guide développeur', contentId: '15-guide-developpeur', icon: Code2 },
+        { id: 'billing', label: 'Facturation Meta', contentId: '17-facturation-templates', icon: Plug },
+        { id: 'roadmap', label: 'Roadmap & phases', contentId: '18-roadmap', icon: Lock },
+      ],
+    },
+  ],
+  plugins: {
+    auth: {
+      storageKey: 'sedana-wa-portal-docs-auth',
+      loginTitle: 'Accès documentation WA Portal',
+      loginSubtitle: "Réservé à l'équipe SEDANA",
+      defaultLoginEmail: 'admin@sedana.tg',
+      defaultLoginPassword: 'connexion',
+      defaultUsers: [
+        {
+          id: 'u-admin',
+          name: 'Admin SEDANA',
+          email: 'admin@sedana.tg',
+          role: 'admin',
+          password: 'connexion',
+        },
+      ],
+    },
+    editor: {
+      storageKey: 'sedana-wa-portal-docs-editor',
+    },
+    development: {
+      storageKey: 'sedana-wa-portal-docs-dev',
+      modules: [
+        { id: 'm-hub', title: 'Hub webhook + router SEDANA', trackInV1: true },
+        { id: 'm-tenant', title: 'Registre clients (tenants)', trackInV1: true },
+        { id: 'm-session', title: 'Sessions WhatsApp multi-client', trackInV1: true },
+        { id: 'm-global-menu', title: 'GLOBAL MENU + menu établissement', trackInV1: true },
+        { id: 'm-forward', title: 'Forward HTTP vers backends', trackInV1: true },
+        { id: 'm-portal', title: 'Portal admin SEDANA (CRUD tenants)', trackInV1: false },
+        { id: 'm-360', title: '360dialog production (waba-v2)', trackInV1: true },
+        { id: 'm-tunnel', title: 'Cloudflare Tunnel sedana.cc', trackInV1: true },
+        { id: 'm-billing', title: 'Suivi conso / templates Meta', trackInV1: false },
+        { id: 'm-multi-waba', title: 'Multi-numéros WABA', trackInV1: false },
+      ],
+    },
+  },
+};

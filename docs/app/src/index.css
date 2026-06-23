@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@source "../../components/src";
+@source "../node_modules/docs-apps/src";
+@source "./";
+
+@layer utilities {
+  .bg-slate-950 {
+    background-color: #ffffff;
+  }
+}

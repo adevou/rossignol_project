@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_sedana_otp_verification" model="ir.actions.act_window">
+        <field name="name">Vérifications OTP</field>
+        <field name="res_model">sedana.otp.verification</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_sedana_baileys_root"
+              name="WhatsApp"
+              parent="rossignol_booking.menu_rossignol_root"
+              sequence="90"/>
+
+    <menuitem id="menu_sedana_baileys_settings"
+              name="WhatsApp Pro"
+              parent="menu_sedana_baileys_root"
+              action="action_sedana_baileys_settings"
+              sequence="5"/>
+
+    <menuitem id="menu_sedana_otp"
+              name="OTP Booking"
+              parent="menu_sedana_baileys_root"
+              action="action_sedana_otp_verification"
+              sequence="10"/>
+</odoo>

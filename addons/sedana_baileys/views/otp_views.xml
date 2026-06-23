@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sedana_otp_tree" model="ir.ui.view">
+        <field name="name">sedana.otp.verification.tree</field>
+        <field name="model">sedana.otp.verification</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="create_date"/>
+                <field name="phone"/>
+                <field name="channel"/>
+                <field name="verified"/>
+                <field name="expires_at"/>
+                <field name="attempt_count"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

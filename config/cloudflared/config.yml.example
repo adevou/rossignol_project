@@ -1,0 +1,46 @@
+# =============================================================================
+# Cloudflare Tunnel — configuration locale (optionnelle)
+# =============================================================================
+# Copier vers config.yml + credentials.json si vous n'utilisez PAS le token.
+#
+# Avec token (recommandé) : configurez les hostnames dans
+# Cloudflare Zero Trust → Networks → Tunnels → votre tunnel → Public Hostname
+# en reprenant les règles ci-dessous.
+# =============================================================================
+
+tunnel: rossignol-booking
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # Hub WhatsApp SEDANA (webhook 360dialog, API hub, routage)
+  - hostname: wa-api.sedana.cc
+    service: http://web:8069
+
+  # Portal admin SEDANA (Odoo backend — menu SEDANA WA Portal)
+  - hostname: wa-portal.sedana.cc
+    service: http://web:8069
+
+  # API Odoo Rossignol (backend client métier)
+  - hostname: api-rossignol.sedana.cc
+    service: http://web:8069
+
+  # Frontend Next.js (réservation, paiement)
+  - hostname: rossignol.sedana.cc
+    service: http://frontend:3000
+  - hostname: www.rossignol.sedana.cc
+    service: http://frontend:3000
+
+  # WebSocket créneaux temps réel
+  - hostname: ws-rossignol.sedana.cc
+    service: http://creneaux-ws:3001
+
+  # Documentation Rossignol Booking
+  - hostname: docs-rossignol.sedana.cc
+    service: http://docs:5173
+
+  # Documentation technique SEDANA WA Portal
+  - hostname: docs-wa-portal.sedana.cc
+    service: http://wa-portal-docs:5174
+
+  # Catch-all obligatoire (dernière règle)
+  - service: http_status:404

@@ -11,10 +11,64 @@ services:
     volumes:
       - ./config:/etc/odoo
       - ./addons:/mnt/extra-addons
+      - odoo-filestore:/var/lib/odoo/data
     environment:
       - HOST=db
       - USER=sedana
       - PASSWORD=sedana
+      # CORS Configuration
+      - RUNNING_ENV=${RUNNING_ENV:-development}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
+      - CORS_ALLOW_ALL=${CORS_ALLOW_ALL:-false}
+      - CORS_MAX_AGE=${CORS_MAX_AGE:-86400}
+      # JWT Configuration
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-in-production}
+      - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
+      - JWT_EXPIRATION_HOURS=${JWT_EXPIRATION_HOURS:-24}
+      # SEED Messages (SMS + Email) — https://messages.seed.tg/developers/endpoints
+      - SEED_MESSAGES_ENABLED=${SEED_MESSAGES_ENABLED:-false}
+      - SEED_MESSAGES_API_URL=${SEED_MESSAGES_API_URL:-https://api-messages.seed.tg}
+      - SEED_MESSAGES_API_KEY=${SEED_MESSAGES_API_KEY:-}
+      - SEED_MESSAGES_SMS_SENDER=${SEED_MESSAGES_SMS_SENDER:-ROSSIGNOL}
+      - SEED_MESSAGES_EMAIL_FROM=${SEED_MESSAGES_EMAIL_FROM:-}
+      - SEED_MESSAGES_ADMIN_EMAIL=${SEED_MESSAGES_ADMIN_EMAIL:-}
+      - SEED_MESSAGES_ENABLE_SMS=${SEED_MESSAGES_ENABLE_SMS:-true}
+      - SEED_MESSAGES_ENABLE_EMAIL=${SEED_MESSAGES_ENABLE_EMAIL:-true}
+      - SEED_MESSAGES_COUNTRY=${SEED_MESSAGES_COUNTRY:-TG}
+      # WebSocket créneaux (Redis pub/sub)
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-rossignol-redis-2025}
+      - WS_SECRET_KEY=${WS_SECRET_KEY:-${JWT_SECRET_KEY:-change-me-in-production}}
+      - WS_PUBLIC_URL=${WS_PUBLIC_URL:-ws://localhost:3001}
+      - BAILEYS_ENABLED=${BAILEYS_ENABLED:-false}
+      - BAILEYS_SERVICE_URL=http://baileys:3002
+      - BAILEYS_API_KEY=${BAILEYS_API_KEY:-change-me-baileys-key}
+      - WHATSAPP_CLOUD_ENABLED=${WHATSAPP_CLOUD_ENABLED:-false}
+      - WHATSAPP_CLOUD_API_KEY=${WHATSAPP_CLOUD_API_KEY:-}
+      - WHATSAPP_CLOUD_API_BASE=${WHATSAPP_CLOUD_API_BASE:-https://waba-sandbox.360dialog.io}
+      - WHATSAPP_CLOUD_VERIFY_TOKEN=${WHATSAPP_CLOUD_VERIFY_TOKEN:-rossignol-cloud}
+      - WHATSAPP_CLOUD_PHONE=${WHATSAPP_CLOUD_PHONE:-+22870422148}
+      - PUBLIC_WA_API_URL=${PUBLIC_WA_API_URL:-https://wa-api.sedana.cc}
+      - PUBLIC_WA_PORTAL_URL=${PUBLIC_WA_PORTAL_URL:-https://wa-portal.sedana.cc}
+      - WA_HUB_ADMIN_API_KEY=${WA_HUB_ADMIN_API_KEY:-change-me-wa-hub-admin-key}
+      - BOOKING_OTP_REQUIRED=${BOOKING_OTP_REQUIRED:-true}
+      - BOOKING_PUBLIC_URL=${BOOKING_PUBLIC_URL:-http://localhost:3000/reservation}
+      - BOOKING_PAYMENT_URL=${BOOKING_PAYMENT_URL:-http://localhost:3000/paiement}
+      - ODOO_PUBLIC_URL=${ODOO_PUBLIC_URL:-http://localhost:4300}
+      # PayGateGlobal (Flooz / T-Money) — guide sedana_paygate
+      - PAYGATE_ENABLED=${PAYGATE_ENABLED:-true}
+      - PAYGATE_AUTH_TOKEN=${PAYGATE_AUTH_TOKEN:-}
+      - PAYGATE_MODE=${PAYGATE_MODE:-production}
+      - PAYGATE_NOTIFICATION_URL=${PAYGATE_NOTIFICATION_URL:-}
+      - PAYGATE_RETURN_URL=${PAYGATE_RETURN_URL:-}
+      - BOOKING_TOKEN_SECRET=${BOOKING_TOKEN_SECRET:-${JWT_SECRET_KEY:-change-me-in-production}}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8069/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   # PostgreSQL Database
   db:
@@ -27,23 +81,112 @@ services:
     volumes:
       - dev-app-db:/var/lib/postgresql/data
 
-  # Next.js Frontend
+  # Next.js Frontend (dev: hot reload via Dockerfile.dev)
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
-    restart: always
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
     depends_on:
-      - web
+      web:
+        condition: service_started
     ports:
       - 3000:3000
     environment:
+      - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=/api/v1
       - ODOO_API_URL=http://web:8069
+      - WATCHPACK_POLLING=true
+      - NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL:-ws://localhost:3001}
     volumes:
       - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
+      - frontend_node_modules:/app/node_modules
+
+  # Documentation portal (Vite + docs-apps)
+  docs:
+    build:
+      context: ./docs
+      dockerfile: app/Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - 5173:5173
+    volumes:
+      - ./docs/app:/app
+      - ./docs/components:/components:ro
+      - docs_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DOCS_COMPONENTS_PATH=/components
+
+  # Documentation SEDANA WA Portal (Vite + docs-apps)
+  wa-portal-docs:
+    build:
+      context: ./docs
+      dockerfile: wa-portal/Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - 5174:5174
+    volumes:
+      - ./docs/wa-portal:/app
+      - ./docs/components:/components:ro
+      - wa_portal_docs_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DOCS_COMPONENTS_PATH=/components
+
+  # WhatsApp Baileys (SEDANA)
+  baileys:
+    build:
+      context: ./services/baileys
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - 3002:3002
+    environment:
+      - BAILEYS_PORT=3002
+      - BAILEYS_API_KEY=${BAILEYS_API_KEY:-change-me-baileys-key}
+      - BAILEYS_AUTH_DIR=/data/auth
+      - ODOO_WEBHOOK_URL=http://web:8069/api/v1/baileys/incoming
+      - ODOO_PUBLIC_URL=http://web:8069
+    volumes:
+      - baileys-auth:/data/auth
+
+  # Tunnel Cloudflare — nommé (token) ou quick (trycloudflare) en secours
+  cloudflared:
+    build:
+      context: ./services/cloudflared
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+      creneaux-ws:
+        condition: service_started
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    volumes:
+      - ./config/cloudflared:/etc/cloudflared:ro
+    profiles:
+      - tunnel
+
+  # WebSocket temps réel — créneaux (token signé + Redis)
+  creneaux-ws:
+    build:
+      context: ./services/creneaux-ws
+    restart: unless-stopped
+    depends_on:
+      - redis
+    ports:
+      - 3001:3001
+    environment:
+      - WS_PORT=3001
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-rossignol-redis-2025}
+      - WS_SECRET_KEY=${WS_SECRET_KEY:-${JWT_SECRET_KEY:-change-me-in-production}}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-in-production}
 
   # Redis Cache (for JWT sessions)
   redis:
@@ -53,6 +196,32 @@ services:
       - 6379:6379
     volumes:
       - redis-data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-rossignol-redis-2025}
+
+  # Nginx Reverse Proxy (Production — docker compose --profile production up)
+  nginx:
+    profiles:
+      - production
+    image: nginx:1.25-alpine
+    restart: always
+    depends_on:
+      - web
+      - frontend
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./config/nginx:/etc/nginx/conf.d:ro
+      - ./config/ssl:/etc/letsencrypt:ro
+      - nginx-cache:/var/cache/nginx
+      - nginx-logs:/var/log/nginx
+    environment:
+      - TZ=Africa/Lome
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   # Adminer (optional - database admin)
   # adminer:
@@ -64,5 +233,12 @@ services:
   #     - db
 
 volumes:
+  baileys-auth:
+  odoo-filestore:
   dev-app-db:
+  frontend_node_modules:
+  docs_node_modules:
+  wa_portal_docs_node_modules:
   redis-data:
+  nginx-cache:
+  nginx-logs:

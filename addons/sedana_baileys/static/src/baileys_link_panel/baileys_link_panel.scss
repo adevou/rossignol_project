@@ -1,0 +1,118 @@
+.o_baileys_link_panel {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+
+    &__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #f8f9fb;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    &__actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    &__status {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__message {
+        font-size: 0.9rem;
+        color: #4b5563;
+    }
+
+    &__phone {
+        font-weight: 600;
+        color: #1a1a4e;
+    }
+
+    &__tabs {
+        padding: 0 16px;
+        margin-bottom: 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    &__body {
+        padding: 16px;
+        min-height: 220px;
+    }
+
+    &__qr,
+    &__code {
+        text-align: center;
+    }
+
+    &__qr_image_wrap {
+        display: inline-block;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    &__qr_image {
+        display: block;
+        max-width: 280px;
+        width: 100%;
+        height: auto;
+    }
+
+    &__placeholder {
+        padding: 24px 12px;
+    }
+
+    &__code_form {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+
+        .form-control {
+            max-width: 240px;
+        }
+    }
+
+    &__pairing_code {
+        margin-top: 8px;
+    }
+
+    &__pairing_value {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: #1a1a4e;
+    }
+}
+
+.o_baileys_badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    &--ok {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    &--warn {
+        background: #fef3c7;
+        color: #92400e;
+    }
+}

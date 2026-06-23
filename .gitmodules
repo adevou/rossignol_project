@@ -4,3 +4,9 @@
 [submodule "frontend"]
 	path = frontend
 	url = git@github.com:adevou/rossignol-frontend.git
+[submodule "docs/components"]
+	path = docs/components
+	url = git@github.com:FlowAfricaStudios/docs-apps-components.git
+[submodule "addons/sedana_paygate"]
+	path = addons/sedana_paygate
+	url = git@github.com:SEDANATG/sedana_paygate.git
