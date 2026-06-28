@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <function model="sedana.wa.flow.outbound" name="_migrate_unify_choice_format"/>
+    </data>
+</odoo>

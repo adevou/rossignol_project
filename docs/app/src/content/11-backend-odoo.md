@@ -45,7 +45,7 @@ addons/rossignol_booking/
 4. **Apps** → rechercher « Rossignol Booking » → Installer
 5. Vérifier : `curl http://localhost:4300/api/v1/health`
 
-## Back-office — menus
+## Back-office - menus
 
 | Menu | Modèle | Vues |
 |------|--------|------|
@@ -63,8 +63,8 @@ addons/rossignol_booking/
 |---------|------------|-------|
 | `action_confirm()` | draft/pending → confirmed | `date_confirmation` = now |
 | `action_cancel()` | * → cancelled | `date_annulation` = now |
-| `action_done()` | confirmed → done | — |
-| `action_reset_draft()` | * → draft | — |
+| `action_done()` | confirmed → done | - |
+| `action_reset_draft()` | * → draft | - |
 
 > Les notifications client (SMS + email) sont envoyées via **SEED Messages** (`rossignol.seed.messages`). Configuration : menu **SEED Messages (SMS & Email)**.
 

@@ -32,7 +32,7 @@ Le module implémente un **JWT custom HS256** sans dépendance externe.
 
 - `POST /auth/logout` → `is_revoked = True`
 - `POST /auth/refresh` → ancien token révoqué, nouveau émis
-- Cron `cleanup_expired_tokens` — méthode existante, **cron non enregistré**
+- Cron `cleanup_expired_tokens` - méthode existante, **cron non enregistré**
 
 ### Clé secrète
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.whatsapp_provider'"/>
+            <value eval="'wa_hub'"/>
+        </function>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.cloud_enabled'"/>
+            <value eval="'false'"/>
+        </function>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.cloud_api_key'"/>
+            <value eval="''"/>
+        </function>
+    </data>
+</odoo>

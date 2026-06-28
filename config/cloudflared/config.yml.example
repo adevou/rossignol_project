@@ -12,13 +12,11 @@ tunnel: rossignol-booking
 credentials-file: /etc/cloudflared/credentials.json
 
 ingress:
-  # Hub WhatsApp SEDANA (webhook 360dialog, API hub, routage)
+  # Hub WhatsApp (stack wa-hub-sedana, port hôte 4310 — même token tunnel)
   - hostname: wa-api.sedana.cc
-    service: http://web:8069
-
-  # Portal admin SEDANA (Odoo backend — menu SEDANA WA Portal)
+    service: http://host.docker.internal:4310
   - hostname: wa-portal.sedana.cc
-    service: http://web:8069
+    service: http://host.docker.internal:4310
 
   # API Odoo Rossignol (backend client métier)
   - hostname: api-rossignol.sedana.cc
@@ -41,6 +39,14 @@ ingress:
   # Documentation technique SEDANA WA Portal
   - hostname: docs-wa-portal.sedana.cc
     service: http://wa-portal-docs:5174
+
+  # PWA conseillers CHAT (wa-hub-sedana)
+  - hostname: chat.sedana.cc
+    service: http://host.docker.internal:3020
+
+  # Console Odoo hub (gestion)
+  - hostname: wa-manage.sedana.cc
+    service: http://host.docker.internal:18069
 
   # Catch-all obligatoire (dernière règle)
   - service: http_status:404

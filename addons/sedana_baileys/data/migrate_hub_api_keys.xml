@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <function model="sedana.whatsapp.client" name="_migrate_legacy_hub_api_key"/>
+    </data>
+</odoo>

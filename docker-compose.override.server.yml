@@ -1,0 +1,6 @@
+# Override serveur partagé - remplace les ports hôte (conflit :3000).
+# COMPOSE_FILE=docker-compose.yml:docker-compose.override.server.yml
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:4302:3000"

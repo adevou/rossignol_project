@@ -60,11 +60,11 @@ Validation Zod (`formSchema`) :
 
 ### Durées proposées
 
-1h, 2h, 3h, 4h, 5h — défaut **1h** (spec = 2h minimum).
+1h, 2h, 3h, 4h, 5h - défaut **1h** (spec = 2h minimum).
 
 ### Heures proposées
 
-15:00 – 22:00 (codées en dur, non dynamiques depuis l'API créneaux).
+15:00 - 22:00 (codées en dur, non dynamiques depuis l'API créneaux).
 
 ## Docker
 

@@ -1,6 +1,6 @@
 # Stack technologique
 
-## Backend — Odoo 16 (LikOS)
+## Backend - Odoo 16 (LikOS)
 
 | Composant | Détail |
 |-----------|--------|
@@ -12,19 +12,19 @@
 | Validation | Contraintes ORM + validation controllers |
 | Back-office | Vues Odoo XML (tree, form, calendar, pivot, graph) |
 
-## Frontend — Next.js 14
+## Frontend - Next.js 14
 
 | Composant | Version | Usage |
 |-----------|---------|-------|
 | Next.js | 14.1.0 | App Router, SSR/CSR |
 | React | 18 | UI |
 | Tailwind CSS | 3.3 | Styles |
-| shadcn/ui | — | Composants (Button, Card, Calendar…) |
+| shadcn/ui | - | Composants (Button, Card, Calendar…) |
 | TanStack Query | 5.x | Fetching & cache |
 | React Hook Form | 7.x | Formulaires |
 | Zod | 3.x | Validation schémas |
 | date-fns | 3.x | Manipulation dates |
-| lucide-react | — | Icônes |
+| lucide-react | - | Icônes |
 
 ### Pages
 
@@ -64,4 +64,4 @@
 - **Temps de chargement** < 3 secondes
 - **Navigateurs** Chrome, Firefox, Safari
 - **Sauvegarde** quotidienne base Odoo (à configurer en prod)
-- **CI/CD** GitHub Actions — **non configuré**
+- **CI/CD** GitHub Actions - **non configuré**

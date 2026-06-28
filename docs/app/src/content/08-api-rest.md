@@ -1,6 +1,6 @@
 # API REST
 
-Base URL : `/api/v1` — Format : JSON — Auth : Bearer JWT (routes admin/client)
+Base URL : `/api/v1` - Format : JSON - Auth : Bearer JWT (routes admin/client)
 
 ## Format de réponse
 

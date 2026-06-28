@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sedana_wa_flow"
+              name="Parcours bot"
+              parent="sedana_baileys.menu_sedana_baileys_root"
+              action="action_sedana_wa_flow"
+              sequence="15"
+              groups="sedana_whatsapp_flow.group_wa_flow_designer,rossignol_booking.group_rossignol_manager"/>
+</odoo>

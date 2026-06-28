@@ -324,7 +324,7 @@ async function clearAuthDir() {
   await new Promise((resolve) => setTimeout(resolve, 300));
   try {
     await fs.access(`${AUTH_DIR}/creds.json`);
-    logger.warn("creds.json encore présent après effacement — second passage");
+    logger.warn("creds.json encore présent après effacement - second passage");
     await wipeAuthDir();
     await new Promise((resolve) => setTimeout(resolve, 300));
   } catch {
@@ -363,7 +363,7 @@ async function loadAuthState({ requireFresh = false } = {}) {
     }
     logger.warn(
       { me: state.creds.me?.id, attempt },
-      "Credentials résiduelles après effacement — nouvel essai"
+      "Credentials résiduelles après effacement - nouvel essai"
     );
     credsSaveEnabled = false;
     await wipeAuthDir();
@@ -529,7 +529,7 @@ async function startWhatsApp(options = {}) {
           connectionState.qr_pending = true;
           connectionState.last_qr = await QRCode.toDataURL(qr);
           connectionState.last_error = null;
-          logger.info("QR code généré — scannez avec WhatsApp");
+          logger.info("QR code généré - scannez avec WhatsApp");
         }
       }
 
@@ -588,10 +588,10 @@ async function startWhatsApp(options = {}) {
 
           if (loggedOutRetries >= MAX_LOGGED_OUT_RETRIES) {
             connectionState.last_error =
-              "Session WhatsApp expirée — scannez un nouveau QR dans la configuration";
+              "Session WhatsApp expirée - scannez un nouveau QR dans la configuration";
             logger.error(
               { retries: loggedOutRetries },
-              "Arrêt auto-reconnexion — intervention manuelle requise"
+              "Arrêt auto-reconnexion - intervention manuelle requise"
             );
             scheduleReconnect(1500, { clearAuth: true, mode: "qr" });
             loggedOutRetries = 0;
@@ -626,7 +626,7 @@ async function startWhatsApp(options = {}) {
         const code = update?.messageStubParameters?.[0];
         if (code === "463") {
           connectionState.last_error =
-            "Compte WhatsApp restreint par Meta (erreur 463) — réessayez plus tard ou reconnectez le numéro";
+            "Compte WhatsApp restreint par Meta (erreur 463) - réessayez plus tard ou reconnectez le numéro";
           logger.error({ code }, "Compte WhatsApp restreint");
         }
       }
@@ -718,7 +718,7 @@ app.post("/logout", requireApiKey, async (_req, res) => {
     resetConnectionState();
     connectionState.link_mode = "qr";
     scheduleReconnect(800, { requireFresh: true, mode: "qr" });
-    res.json({ success: true, message: "Session réinitialisée — nouveau QR en cours" });
+    res.json({ success: true, message: "Session réinitialisée - nouveau QR en cours" });
   } catch (err) {
     logger.error({ err }, "Logout Baileys échoué");
     res.status(500).json({ success: false, error: String(err.message || err) });

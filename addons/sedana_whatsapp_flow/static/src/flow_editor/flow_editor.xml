@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="sedana_whatsapp_flow.FlowEditor" owl="1">
+    <div class="swf-editor o_action">
+      <header class="swf-toolbar">
+        <div class="swf-toolbar-left">
+          <button class="btn btn-link text-dark" t-on-click="onBack">
+            <i class="fa fa-arrow-left me-1"/> Retour
+          </button>
+          <div class="swf-title-block">
+            <h1 class="swf-title" t-esc="state.flow.name"/>
+            <span class="swf-subtitle">
+              <t t-esc="state.flow.code"/> · v<t t-esc="state.flow.version"/> · <t t-esc="state.flow.client_code"/>
+              <span t-if="state.dirty" class="swf-draft-badge">Brouillon local</span>
+            </span>
+          </div>
+        </div>
+        <div class="swf-toolbar-center">
+          <button class="btn btn-sm"
+                  t-att-class="state.connectMode ? 'btn-primary' : 'btn-outline-secondary'"
+                  t-on-click="toggleConnectMode">
+            <i class="fa fa-long-arrow-right me-1"/>
+            <t t-if="state.connectMode">Mode liaison actif</t>
+            <t t-else="">Lier des étapes</t>
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" t-on-click="onValidate">
+            <i class="fa fa-check-circle me-1"/> Valider
+          </button>
+          <div class="btn-group ms-2">
+            <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.zoom(-0.1)">
+              <i class="fa fa-search-minus"/>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary swf-zoom-label" t-on-click="resetZoom">
+              <t t-esc="Math.round(state.zoom * 100)"/>%
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.zoom(0.1)">
+              <i class="fa fa-search-plus"/>
+            </button>
+          </div>
+        </div>
+        <div class="swf-toolbar-right">
+          <button t-if="state.draftRestored"
+                  class="btn btn-sm btn-outline-warning me-2"
+                  title="Recharger la dernière version enregistrée sur le serveur"
+                  t-on-click="discardDraft">
+            <i class="fa fa-undo me-1"/> Annuler brouillon
+          </button>
+          <label class="form-check form-switch mb-0 me-3">
+            <input type="checkbox" class="form-check-input"
+                   t-att-checked="state.flow.use_flow_engine"
+                   t-on-change="onToggleEngine"/>
+            <span class="form-check-label">Moteur actif</span>
+          </label>
+          <button class="btn btn-primary" t-att-disabled="state.saving" t-on-click="onSave">
+            <i class="fa fa-save me-1"/>
+            <t t-if="state.saving">Enregistrement…</t>
+            <t t-else="">Enregistrer</t>
+          </button>
+        </div>
+      </header>
+
+      <div class="swf-body" t-if="!state.loading">
+        <aside class="swf-palette">
+          <h3 class="swf-panel-title">Éléments</h3>
+          <p class="swf-panel-hint">Glissez ou cliquez pour ajouter au canvas.</p>
+          <div class="swf-palette-list">
+            <button t-foreach="state.stepTypes" t-as="stype" t-key="stype.type"
+                    class="swf-palette-item"
+                    t-on-click="() => this.addStep(stype.type)">
+              <span class="swf-palette-icon" t-att-style="'background:' + stype.color">
+                <i t-att-class="'fa ' + stype.icon"/>
+              </span>
+              <span class="swf-palette-label" t-esc="stype.label"/>
+            </button>
+          </div>
+          <div class="swf-validation" t-if="state.validation">
+            <pre t-esc="state.validation"/>
+          </div>
+
+          <div class="swf-venue-panel">
+            <h3 class="swf-panel-title">
+              <i class="fa fa-map-marker me-1"/> Lieu - menu 4
+            </h3>
+            <p class="swf-panel-hint">
+              Position fixe de Rossignol. Après partage GPS client : durée OSRM,
+              carte Rossignol, Google Maps et VTC WWVTC (si PLUS actif).
+            </p>
+            <div class="swf-form">
+              <label>Latitude</label>
+              <input class="form-control form-control-sm" type="number" step="any"
+                     t-att-value="state.clientVenue.venue_latitude"
+                     t-on-input="(ev) => this.patchClientVenue('venue_latitude', ev.target.value)"/>
+              <label>Longitude</label>
+              <input class="form-control form-control-sm" type="number" step="any"
+                     t-att-value="state.clientVenue.venue_longitude"
+                     t-on-input="(ev) => this.patchClientVenue('venue_longitude', ev.target.value)"/>
+              <label>Adresse affichée</label>
+              <input class="form-control form-control-sm"
+                     t-att-value="state.clientVenue.venue_address"
+                     t-on-input="(ev) => this.patchClientVenue('venue_address', ev.target.value)"/>
+              <label>Lien Google Maps</label>
+              <input class="form-control form-control-sm"
+                     t-att-value="state.clientVenue.venue_maps_url"
+                     t-on-input="(ev) => this.patchClientVenue('venue_maps_url', ev.target.value)"/>
+              <div t-if="!venueConfigured" class="swf-venue-warn">
+                <i class="fa fa-exclamation-triangle me-1"/> Coordonnées manquantes - menu 4 indisponible.
+              </div>
+              <div class="swf-travel-test mt-2">
+                <label class="mb-1">Test trajet OSRM</label>
+                <input class="form-control form-control-sm mb-1" placeholder="Lat. départ (ex. 6.13)"
+                       t-att-value="state.travelTest.origin_lat"
+                       t-on-input="(ev) => state.travelTest.origin_lat = ev.target.value"/>
+                <input class="form-control form-control-sm mb-1" placeholder="Lng. départ (ex. 1.22)"
+                       t-att-value="state.travelTest.origin_lng"
+                       t-on-input="(ev) => state.travelTest.origin_lng = ev.target.value"/>
+                <button class="btn btn-sm btn-outline-secondary w-100"
+                        t-att-disabled="state.travelTest.loading"
+                        t-on-click="onPreviewTravel">
+                  <i t-att-class="state.travelTest.loading ? 'fa fa-spinner fa-spin me-1' : 'fa fa-car me-1'"/>
+                  Calculer durée
+                </button>
+                <div t-if="state.travelTest.result and state.travelTest.result.ok"
+                     class="swf-travel-result">
+                  <strong t-esc="state.travelTest.result.duration_text"/>
+                  <div class="text-muted small" t-esc="state.travelTest.result.destination_address"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="swf-canvas-wrap"
+              t-on-wheel.prevent="onCanvasWheel"
+              t-on-mousedown="onCanvasPanStart">
+          <div class="swf-canvas" t-ref="canvas"
+               t-att-style="canvasTransformStyle">
+            <svg class="swf-edges" t-att-width="canvasWidth" t-att-height="canvasHeight">
+              <defs>
+                <marker id="swf-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/>
+                </marker>
+                <marker id="swf-arrow-active" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#3b82f6"/>
+                </marker>
+              </defs>
+              <g t-foreach="edgePaths" t-as="edge" t-key="edge.id">
+                <path t-att-d="edge.d"
+                      class="swf-edge"
+                      t-att-class="{ 'swf-edge--selected': state.selectedTransitionId === edge.id }"
+                      marker-end="url(#swf-arrow)"
+                      t-on-click.stop="() => this.selectTransition(edge.id)"/>
+                <text t-att-x="edge.labelX" t-att-y="edge.labelY" class="swf-edge-label">
+                  <t t-esc="edge.label"/>
+                </text>
+              </g>
+            </svg>
+
+            <div t-foreach="state.steps" t-as="step" t-key="step.id"
+                 class="swf-node"
+                 t-att-class="nodeClass(step)"
+                 t-att-style="nodeStyle(step)"
+                 t-on-mousedown.stop="(ev) => this.onNodeDragStart(ev, step)"
+                 t-on-click.stop="() => this.selectStep(step.id)"
+                 t-on-dblclick.stop="() => this.openStepEditor(step.id)">
+              <div class="swf-node-header" t-att-style="'border-color:' + stepTypeColor(step.step_type)">
+                <span class="swf-node-type" t-att-style="'background:' + stepTypeColor(step.step_type)">
+                  <i t-att-class="'fa ' + stepTypeIcon(step.step_type)"/>
+                </span>
+                <div class="swf-node-titles">
+                  <strong t-esc="step.name"/>
+                  <small t-esc="step.key"/>
+                </div>
+                <div class="swf-node-actions">
+                  <button class="btn btn-link btn-sm swf-node-edit"
+                          title="Éditer l'étape"
+                          t-att-class="{ 'swf-node-edit--active': state.selectedStepId === step.id }"
+                          t-on-click.stop="() => this.openStepEditor(step.id)">
+                    <i class="fa fa-cog"/>
+                  </button>
+                  <button class="btn btn-link btn-sm text-danger swf-node-delete"
+                          title="Supprimer l'étape"
+                          t-on-click.stop="() => this.deleteStep(step.id)">
+                    <i class="fa fa-trash"/>
+                  </button>
+                </div>
+              </div>
+              <div class="swf-node-body">
+                <div t-if="step.session_state" class="swf-node-meta">
+                  <i class="fa fa-database me-1"/> <t t-esc="step.session_state"/>
+                </div>
+                <div t-if="step.action_code and step.action_code !== 'none'" class="swf-node-meta">
+                  <i class="fa fa-cog me-1"/> <t t-esc="actionLabel(step.action_code)"/>
+                </div>
+                <div t-if="step.outbound_ids.length" class="swf-node-meta">
+                  <i class="fa fa-comment me-1"/> <t t-esc="step.outbound_ids.length"/> message(s)
+                </div>
+                <div class="swf-node-ports">
+                  <button class="swf-port swf-port-out"
+                          title="Lier vers une autre étape"
+                          t-on-click.stop="() => this.startConnect(step.id)">
+                    <i class="fa fa-arrow-right"/>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <aside class="swf-inspector" t-if="selectedStep">
+          <h3 class="swf-panel-title">
+            <i class="fa fa-cog me-1"/> Édition - <t t-esc="selectedStep.name"/>
+          </h3>
+          <div class="swf-form">
+            <label>Nom</label>
+            <input class="form-control form-control-sm" t-att-value="selectedStep.name"
+                   t-on-input="(ev) => this.patchStep('name', ev.target.value)"/>
+
+            <label>Clé technique</label>
+            <input class="form-control form-control-sm" t-att-value="selectedStep.key"
+                   t-on-input="(ev) => this.patchStep('key', ev.target.value)"/>
+
+            <label>Type</label>
+            <select class="form-select form-select-sm"
+                    t-on-change="(ev) => this.patchStep('step_type', ev.target.value)">
+              <option t-foreach="state.stepTypes" t-as="stype" t-key="stype.type"
+                      t-att-value="stype.type"
+                      t-att-selected="selectedStep.step_type === stype.type"
+                      t-esc="stype.label"/>
+            </select>
+
+            <label>État session</label>
+            <input class="form-control form-control-sm" list="swf-session-states"
+                   placeholder="choose_salle, tenant_menu…"
+                   t-att-value="selectedStep.session_state"
+                   t-on-input="(ev) => this.patchStep('session_state', ev.target.value)"/>
+            <datalist id="swf-session-states">
+              <option t-foreach="state.sessionStates" t-as="st" t-key="st.value"
+                      t-att-value="st.value" t-esc="st.label"/>
+            </datalist>
+
+            <div t-if="selectedStep.action_code === 'send_venue_location'" class="swf-venue-hint">
+              <i class="fa fa-info-circle me-1"/>
+              <strong>Menu 4 - Venir à Rossignol</strong><br/>
+              1. Demande la géolocalisation du client (bouton WhatsApp)<br/>
+              2. Calcule la durée de trajet (OSRM) vers les coordonnées Rossignol<br/>
+              3. Envoie la carte Rossignol + lien Google Maps personnalisé<br/>
+              État session : <code>awaiting_user_location</code> - coordonnées Rossignol dans le panneau « Lieu ».
+            </div>
+
+            <label>Action métier</label>
+            <select class="form-select form-select-sm"
+                    t-on-change="(ev) => this.patchStep('action_code', ev.target.value)">
+              <option t-foreach="state.actionCodes" t-as="act" t-key="act.code"
+                      t-att-value="act.code"
+                      t-att-selected="selectedStep.action_code === act.code"
+                      t-esc="act.label"/>
+            </select>
+
+            <label>Mode saisie</label>
+            <select class="form-select form-select-sm"
+                    t-on-change="(ev) => this.patchStep('input_mode', ev.target.value)">
+              <option value="text" t-att-selected="selectedStep.input_mode === 'text'">Texte</option>
+              <option value="digit" t-att-selected="selectedStep.input_mode === 'digit'">Chiffre</option>
+              <option value="otp" t-att-selected="selectedStep.input_mode === 'otp'">OTP</option>
+              <option value="dynamic_list" t-att-selected="selectedStep.input_mode === 'dynamic_list'">Liste dynamique</option>
+            </select>
+
+            <label class="form-check mt-2">
+              <input type="checkbox" class="form-check-input"
+                     t-att-checked="selectedStep.wait_for_input"
+                     t-on-change="(ev) => this.patchStep('wait_for_input', ev.target.checked)"/>
+              <span class="form-check-label">Attendre la réponse utilisateur</span>
+            </label>
+
+            <label>Notes</label>
+            <textarea class="form-control form-control-sm" rows="2"
+                      t-att-value="selectedStep.notes"
+                      t-on-input="(ev) => this.patchStep('notes', ev.target.value)"/>
+
+            <div class="swf-messages-block">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="mb-0">Messages envoyés</label>
+                <button class="btn btn-sm btn-outline-primary" t-on-click="addOutbound">
+                  <i class="fa fa-plus"/> Ajouter
+                </button>
+              </div>
+              <div t-foreach="selectedStep.outbound_ids" t-as="msg" t-key="msg.id"
+                   class="swf-message-card">
+                <div class="d-flex gap-2 mb-2">
+                  <select class="form-select form-select-sm"
+                          t-on-change="(ev) => this.patchOutbound(msg.id, 'msg_type', ev.target.value)">
+                    <option value="text" t-att-selected="msg.msg_type === 'text'">Texte</option>
+                    <option value="interactive_buttons" t-att-selected="msg.msg_type === 'interactive_buttons'">Boutons</option>
+                    <option value="interactive_cta_url" t-att-selected="msg.msg_type === 'interactive_cta_url'">Lien CTA</option>
+                    <option value="interactive_media_carousel" t-att-selected="msg.msg_type === 'interactive_media_carousel'">Carrousel média</option>
+                    <option value="interactive_location_request" t-att-selected="msg.msg_type === 'interactive_location_request'">Demande position</option>
+                    <option value="image" t-att-selected="msg.msg_type === 'image'">Image</option>
+                    <option value="location" t-att-selected="msg.msg_type === 'location'">Localisation</option>
+                  </select>
+                  <select class="form-select form-select-sm"
+                          t-on-change="(ev) => this.patchOutbound(msg.id, 'lang', ev.target.value)">
+                    <option value="" t-att-selected="!msg.lang">Toutes langues</option>
+                    <option value="fr" t-att-selected="msg.lang === 'fr'">FR</option>
+                    <option value="en" t-att-selected="msg.lang === 'en'">EN</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline-danger" t-on-click="() => this.deleteOutbound(msg.id)">
+                    <i class="fa fa-trash"/>
+                  </button>
+                </div>
+                <textarea class="form-control form-control-sm" rows="3"
+                          t-att-placeholder="msg.msg_type === 'interactive_media_carousel' ? 'Texte principal du carrousel (max 1024 car.)…' : 'Corps du message…'"
+                          t-att-value="msg.body"
+                          t-on-input="(ev) => this.patchOutbound(msg.id, 'body', ev.target.value)"/>
+                <input t-if="msg.msg_type === 'interactive_cta_url'"
+                       class="form-control form-control-sm mt-1" placeholder="URL"
+                       t-att-value="msg.cta_url"
+                       t-on-input="(ev) => this.patchOutbound(msg.id, 'cta_url', ev.target.value)"/>
+                <input t-if="msg.msg_type === 'interactive_cta_url'"
+                       class="form-control form-control-sm mt-1" placeholder="Libellé bouton"
+                       t-att-value="msg.cta_label"
+                       t-on-input="(ev) => this.patchOutbound(msg.id, 'cta_label', ev.target.value)"/>
+                <textarea t-if="msg.msg_type === 'interactive_buttons'"
+                          class="form-control form-control-sm mt-1" rows="2"
+                          placeholder='[{"id":"1","title":"Oui"}]'
+                          t-att-value="msg.buttons_json"
+                          t-on-input="(ev) => this.patchOutbound(msg.id, 'buttons_json', ev.target.value)"/>
+                <textarea t-if="msg.msg_type === 'interactive_media_carousel'"
+                          class="form-control form-control-sm mt-1" rows="5"
+                          placeholder='[{"card_index":0,"header_type":"image","media_url":"https://…","body":"Salle VIP","button_type":"cta_url","cta_display_text":"Réserver","cta_url":"https://…"}]'
+                          t-att-value="msg.carousel_json"
+                          t-on-input="(ev) => this.patchOutbound(msg.id, 'carousel_json', ev.target.value)"/>
+                <input t-if="msg.msg_type === 'image'"
+                       class="form-control form-control-sm mt-1" placeholder="URL image"
+                       t-att-value="msg.image_url"
+                       t-on-input="(ev) => this.patchOutbound(msg.id, 'image_url', ev.target.value)"/>
+                <input t-if="msg.msg_type === 'image'"
+                       class="form-control form-control-sm mt-1" placeholder="Légende"
+                       t-att-value="msg.caption"
+                       t-on-input="(ev) => this.patchOutbound(msg.id, 'caption', ev.target.value)"/>
+                <div t-if="msg.msg_type === 'location'" class="mt-1">
+                  <input class="form-control form-control-sm mb-1" placeholder="Latitude"
+                         t-att-value="msg.location_latitude"
+                         t-on-input="(ev) => this.patchOutbound(msg.id, 'location_latitude', ev.target.value)"/>
+                  <input class="form-control form-control-sm mb-1" placeholder="Longitude"
+                         t-att-value="msg.location_longitude"
+                         t-on-input="(ev) => this.patchOutbound(msg.id, 'location_longitude', ev.target.value)"/>
+                  <input class="form-control form-control-sm mb-1" placeholder="Nom du lieu"
+                         t-att-value="msg.location_name"
+                         t-on-input="(ev) => this.patchOutbound(msg.id, 'location_name', ev.target.value)"/>
+                  <input class="form-control form-control-sm" placeholder="Adresse"
+                         t-att-value="msg.location_address"
+                         t-on-input="(ev) => this.patchOutbound(msg.id, 'location_address', ev.target.value)"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <aside class="swf-inspector" t-elif="selectedTransition">
+          <h3 class="swf-panel-title">Transition</h3>
+          <div class="swf-form">
+            <label>Libellé</label>
+            <input class="form-control form-control-sm"
+                   t-att-value="selectedTransition.label"
+                   t-on-input="(ev) => this.patchTransition('label', ev.target.value)"/>
+
+            <label>Déclencheur</label>
+            <select class="form-select form-select-sm"
+                    t-on-change="(ev) => this.patchTransition('trigger_type', ev.target.value)">
+              <option value="any">Toute entrée</option>
+              <option value="digit">Chiffre</option>
+              <option value="keyword">Mot-clé</option>
+              <option value="regex">Regex</option>
+              <option value="action_ok">Action OK</option>
+              <option value="action_fail">Action échouée</option>
+              <option value="default">Par défaut</option>
+            </select>
+
+            <label>Valeur</label>
+            <input class="form-control form-control-sm" placeholder="1, menu, ^code …"
+                   t-att-value="selectedTransition.trigger_value"
+                   t-on-input="(ev) => this.patchTransition('trigger_value', ev.target.value)"/>
+
+            <label>Condition</label>
+            <input class="form-control form-control-sm" placeholder="state==recap, lang==fr"
+                   t-att-value="selectedTransition.condition_expr"
+                   t-on-input="(ev) => this.patchTransition('condition_expr', ev.target.value)"/>
+
+            <label>Branche</label>
+            <select class="form-select form-select-sm"
+                    t-on-change="(ev) => this.patchTransition('branch', ev.target.value)">
+              <option value="default">Défaut</option>
+              <option value="true">Vrai</option>
+              <option value="false">Faux</option>
+            </select>
+
+            <button class="btn btn-sm btn-outline-danger mt-3" t-on-click="deleteSelectedTransition">
+              <i class="fa fa-trash me-1"/> Supprimer la liaison
+            </button>
+          </div>
+        </aside>
+
+        <aside class="swf-inspector swf-inspector--empty" t-else="">
+          <div class="swf-empty-inspector">
+            <i class="fa fa-cog fa-2x mb-2"/>
+            <p>Cliquez sur <i class="fa fa-cog"/> ou double-cliquez une étape pour l'éditer.</p>
+            <p class="text-muted small">Pour lier deux étapes : « Lier des étapes » puis <i class="fa fa-arrow-right"/> sur un nœud.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="swf-loading" t-if="state.loading">
+        <i class="fa fa-spinner fa-spin fa-2x"/>
+        <p>Chargement du parcours…</p>
+      </div>
+    </div>
+  </t>
+
+</templates>

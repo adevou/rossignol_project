@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <function model="sedana.whatsapp.hub.client" name="fetch_plus_payment_subscription"/>
+    </data>
+</odoo>

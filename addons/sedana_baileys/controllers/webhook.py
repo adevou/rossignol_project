@@ -34,9 +34,11 @@ class BaileysWebhookController(http.Controller):
 
         phone = data.get('phone')
         jid = data.get('jid')
-        text = data.get('text', '')
+        text = (data.get('text') or '').strip()
         if not phone and not jid:
             return error_response('phone ou jid requis', 400)
+        if not text:
+            return success_response({'handled': False, 'messages': [], 'reason': 'empty_message'})
 
         _logger.info('WhatsApp entrant %s (jid=%s) : %s', phone or '-', jid or '-', text)
 
@@ -58,7 +60,7 @@ class BaileysWebhookController(http.Controller):
                 )
                 if sent:
                     _logger.warning(
-                        'Baileys indisponible — réponse envoyée via Cloud API vers %s',
+                        'Baileys indisponible - réponse envoyée via Cloud API vers %s',
                         phone or '-',
                     )
             if not sent:

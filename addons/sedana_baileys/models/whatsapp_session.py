@@ -29,6 +29,8 @@ class WhatsAppSession(models.Model):
         ('recap', 'Récapitulatif'),
         ('awaiting_payment', 'En attente de paiement'),
         ('payment_pending', 'Paiement en attente'),
+        ('follow_reservation', 'Suivi réservation'),
+        ('awaiting_user_location', 'Attente position utilisateur'),
         ('completed', 'Terminé'),
     ]
 
@@ -59,6 +61,11 @@ class WhatsAppSession(models.Model):
 
     creneaux_snapshot = fields.Text(string='Snapshot créneaux')
     pending_choices = fields.Text(string='Choix en cours (JSON)')
+    lang = fields.Selection(
+        [('fr', 'Français'), ('en', 'English')],
+        string='Langue',
+        default='fr',
+    )
     last_activity = fields.Datetime(string='Dernière activité', default=fields.Datetime.now)
     active = fields.Boolean(string='Active', default=True)
 
@@ -143,9 +150,20 @@ class WhatsAppSession(models.Model):
     def _touch(self):
         self.write({'last_activity': fields.Datetime.now()})
 
+    def _is_whatsapp_booking_channel(self):
+        self.ensure_one()
+        return self.message_channel in ('baileys', 'cloud')
+
+    def _booking_requires_otp(self):
+        self.ensure_one()
+        Otp = self.env['sedana.otp.verification']
+        if self._is_whatsapp_booking_channel():
+            return False
+        return Otp.is_otp_required()
+
     def reset_booking(self, keep_token=False):
         vals = {
-            'state': 'choose_salle' if (keep_token and self.booking_token) or not self.env['sedana.otp.verification'].is_otp_required() else 'idle',
+            'state': 'choose_salle' if (keep_token and self.booking_token) or not self._booking_requires_otp() else 'idle',
             'salle_id': False,
             'date_reservation': False,
             'heure_debut': False,
@@ -167,7 +185,7 @@ class WhatsAppSession(models.Model):
 
     def set_tenant(self, tenant_code):
         self.ensure_one()
-        code = self.env['sedana.whatsapp.tenant'].normalize_code(tenant_code)
+        code = self.env['sedana.whatsapp.client'].normalize_code(tenant_code)
         if self.tenant_code == code:
             return
         if self.state not in ('idle', 'completed'):
@@ -180,7 +198,7 @@ class WhatsAppSession(models.Model):
 
     @api.model
     def _hub_idle_states(self):
-        return ('idle', 'completed', 'tenant_intro', 'tenant_menu')
+        return ('idle', 'completed', 'tenant_intro', 'tenant_menu', 'awaiting_user_location')
 
     def action_force_global_menu(self):
         self.ensure_one()
@@ -196,11 +214,27 @@ class WhatsAppSession(models.Model):
         )
         return True
 
+    def effective_lang(self):
+        self.ensure_one()
+        from .wa_i18n import normalize_lang
+        return normalize_lang(self.lang)
+
+    def set_lang(self, lang_code):
+        self.ensure_one()
+        from .wa_i18n import normalize_lang
+        self.write({'lang': normalize_lang(lang_code)})
+
+    def set_client(self, client_code):
+        return self.set_tenant(client_code)
+
     def get_tenant(self):
         self.ensure_one()
         if not self.tenant_code:
-            return self.env['sedana.whatsapp.tenant'].browse()
-        return self.env['sedana.whatsapp.tenant'].get_by_code(self.tenant_code)
+            return self.env['sedana.whatsapp.client'].browse()
+        return self.env['sedana.whatsapp.client'].get_by_code(self.tenant_code)
+
+    def get_client(self):
+        return self.get_tenant()
 
     def release_payment_wait(self, notify=False, reservation_ref=None):
         """Expire le lien de paiement sans annuler la réservation pending."""
@@ -230,7 +264,7 @@ class WhatsAppSession(models.Model):
         if notify and ref:
             self._send_text(
                 f"Session WhatsApp expirée. Votre réservation *{ref}* reste en attente.\n"
-                f"Pour payer, tapez *PAYER {ref}* ou *4* depuis le menu."
+                f"Pour payer, tapez *PAYER {ref}* ou *5* depuis le menu."
             )
 
     def cancel(self, keep_pending_reservation=False):
@@ -259,8 +293,17 @@ class WhatsAppSession(models.Model):
     def start_booking(self):
         self.ensure_one()
         Otp = self.env['sedana.otp.verification']
+        if not self._booking_requires_otp():
+            token = self.booking_token
+            if not token:
+                token = Otp.issue_trusted_whatsapp_booking_token(self.phone)
+            self.write({
+                'booking_token': token,
+                'state': 'choose_salle',
+            })
+            return 'ready'
         if Otp.is_otp_required() and not self.booking_token:
-            Otp.send_otp(self.phone, 'whatsapp')
+            Otp.send_otp(self.phone, 'whatsapp', whatsapp_session_id=self.id)
             self.write({'state': 'awaiting_otp'})
             return 'otp_sent'
         self.write({'state': 'choose_salle'})
@@ -323,6 +366,8 @@ class WhatsAppSession(models.Model):
     @api.model
     def cron_expire_sessions(self):
         """Expire les sessions inactives et les paiements en attente."""
+        if not self.env['sedana.baileys.client'].proactive_messages_enabled():
+            return
         cutoff = fields.Datetime.now() - timedelta(minutes=SESSION_TTL_MINUTES)
         sessions = self.search([
             ('active', '=', True),
@@ -341,6 +386,8 @@ class WhatsAppSession(models.Model):
     @api.model
     def cron_check_creneaux(self):
         """Notifie les utilisateurs si leur créneau n'est plus disponible."""
+        if not self.env['sedana.baileys.client'].proactive_messages_enabled():
+            return
         sessions = self.search([
             ('active', '=', True),
             ('state', 'in', ['choose_time', 'choose_duration', 'choose_persons', 'choose_name', 'recap']),
@@ -353,5 +400,5 @@ class WhatsAppSession(models.Model):
             if result == 'slot_lost':
                 session._send_text(
                     "Le créneau que vous aviez sélectionné vient d'être pris.\n"
-                    "Choisissez une nouvelle date — tapez le numéro ou *ANNULER*.",
+                    "Choisissez une nouvelle date - tapez le numéro ou *ANNULER*.",
                 )

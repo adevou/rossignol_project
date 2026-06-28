@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'SEDANA WhatsApp Pro',
-    'version': '16.0.3.5.0',
+    'version': '16.0.4.22.0',
     'category': 'SEDANA/Marketing',
-    'summary': 'WhatsApp Pro — OTP, notifications et assistant réservation',
+    'summary': 'WhatsApp Pro - OTP, notifications et assistant réservation',
     'description': """
         Intégration WhatsApp pour LikOS / Rossignol Booking
         ===================================================
@@ -28,13 +28,19 @@
         'security/ir.model.access.csv',
         'data/sequence_data.xml',
         'data/config_data.xml',
-        'data/whatsapp_tenant_data.xml',
+        'data/whatsapp_client_data.xml',
+        'data/migrate_hub_api_keys.xml',
+        'data/migrate_clear_cloud_key.xml',
+        'data/migrate_plus_otp.xml',
+        'data/migrate_fix_hub_config.xml',
+        'data/migrate_hub_otp_url.xml',
+        'data/migrate_hub_payment.xml',
+        'data/migrate_hub_payment_advanced.xml',
+        'data/migrate_disable_proactive.xml',
+        'data/migrate_rossignol_venue.xml',
         'data/cron_data.xml',
         'views/baileys_settings_views.xml',
-        'views/tenant_views.xml',
-        'views/session_hub_views.xml',
-        'views/message_log_views.xml',
-        'views/wa_portal_menu.xml',
+        'views/whatsapp_client_views.xml',
         'views/otp_views.xml',
         'views/menu_views.xml',
     ],
@@ -49,4 +55,7 @@
     'application': True,
     'auto_install': False,
     'post_init_hook': 'post_init_hook',
+    'external_dependencies': {
+        'python': ['Pillow'],
+    },
 }

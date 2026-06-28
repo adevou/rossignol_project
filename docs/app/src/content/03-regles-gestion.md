@@ -4,7 +4,7 @@
 
 | Règle | Spécification | Implémentation actuelle |
 |-------|---------------|------------------------|
-| Durée minimum | **2 heures** (cahier des charges) | **1 heure** — à aligner |
+| Durée minimum | **2 heures** (cahier des charges) | **1 heure** - à aligner |
 | Délai de réservation | 24 h à l'avance minimum | ✅ Contrainte Odoo `_check_dates` |
 | Annulation gratuite | Jusqu'à 48 h avant | ✅ API `/reservations/{ref}/cancel` |
 | Annulation tardive | Acompte non remboursé (avertissement) | ✅ Warning dans la réponse API |
@@ -12,7 +12,7 @@
 ## Tarification
 
 - **Tarif horaire** configuré par salle (`tarif_horaire` en FCFA)
-- **Montant total** = durée (heures) × tarif horaire — calculé automatiquement
+- **Montant total** = durée (heures) × tarif horaire - calculé automatiquement
 - Suppléments week-end / jours fériés : **non implémentés**
 - Forfaits (3h, 5h, soirée) : **non implémentés**
 - Options payantes (décoration, restauration) : **non implémentés**
@@ -42,7 +42,7 @@ domain = [
 
 ### Suggestion de salle alternative
 
-Prévue dans le cahier des charges — **non implémentée** actuellement.
+Prévue dans le cahier des charges - **non implémentée** actuellement.
 
 ## Validation client
 

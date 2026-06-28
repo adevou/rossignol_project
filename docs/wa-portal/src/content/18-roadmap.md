@@ -1,48 +1,59 @@
 # Roadmap et phases
 
-## Phase 0 — Pilote (fait / en cours)
+## Phase 0 - Pilote monorepo (fait)
 
 | Item | Statut |
 |------|--------|
 | Webhook 360dialog production | ✅ |
 | Tunnel Cloudflare `sedana.cc` | ✅ |
-| Bot Rossignol + Cloud API `/messages` | ✅ |
+| Bot Rossignol + Cloud API | ✅ |
 | Préfixe tenant `ROSSIGNOL` | ✅ |
-| Relance identifiant manquant | ✅ |
 | Modèle `sedana.whatsapp.tenant` | ✅ |
 | Docs WA Portal | ✅ |
 
-## Phase 1 — MVP Router (1–2 jours)
+## Phase 1 - MVP Router (fait)
 
-| Item | Effort |
+| Item | Statut |
 |------|--------|
-| Commande `GLOBAL MENU` | 30 min |
-| Menu global SEDANA (liste tenants) | 1 h |
-| Champs `backend_url` + `backend_api_key` | 1 h |
-| Forward HTTP vers Rossignol | 2–4 h |
-| Tests E2E téléphone externe | 1 h |
-| Retirer config Cloud du compose Rossignol seul | 1 h |
+| Menu SEDANA PLUS | ✅ |
+| Champs `backend_url` + clés API tenant | ✅ |
+| Forward HTTP vers Rossignol | ✅ |
+| Tests E2E téléphone externe | ✅ |
+| Endpoint `/api/v1/whatsapp/incoming` | ✅ |
+| Stack `wa-hub-sedana` déployée | ✅ |
+| Webhook → `wa-api.sedana.cc` | ✅ |
+| Gateway `dialog360-gateway` | ✅ |
 
-## Phase 2 — Portal admin (1–2 semaines)
+## Phase 2 - Portal & garde-fous (fait / en cours)
 
-| Item | Effort |
+| Item | Statut |
 |------|--------|
-| Vues Odoo CRUD tenants | 1 j |
-| Dashboard messages / erreurs | 2 j |
-| Logs `whatsapp.message.log` | 1 j |
-| Rôles `sedana_wa_admin` | 0.5 j |
-| Déploiement `wa-portal.sedana.cc` | 0.5 j |
+| Vues Odoo CRUD tenants + liens | ✅ |
+| Logs `whatsapp.message.log` | ✅ |
+| Consentement CGU (`/wa/consent`) | ✅ v16.0.1.21 |
+| Choix langue FR / EN | ✅ |
+| Fenêtre service 24h + API | ✅ |
+| Portal PWA `/wa/services` | ✅ |
+| Pages OTP / paiement hub | ✅ |
+| API admin (`tenants`, `sessions`, `health`) | ✅ |
+| API outbound backend | ✅ |
+| Tenant METEO (`plus_weather_wa`) | ✅ |
+| Tenant ZENA | ✅ |
+| Dashboard messages / erreurs avancé | ⏳ |
+| Rôles `sedana_wa_support` | ⏳ |
+| Gestion templates WABA portal | ⏳ |
 
-## Phase 3 — Multi-clients production
+## Phase 3 - Multi-clients production (en cours)
 
-| Client | Backend | Priorité |
-|--------|---------|----------|
-| ROSSIGNOL | `api-rossignol.sedana.cc` | P0 |
-| SEED | API SEED / webhook custom | P1 |
-| SEDANA | Support interne | P2 |
-| AYAEL | À spécifier | P3 |
+| Client | Backend | Statut |
+|--------|---------|--------|
+| ROSSIGNOL | `api-rossignol.sedana.cc` | ✅ Production |
+| ZENA | Stack ZENA `:9610` | ✅ Production |
+| METEO | Hub local | ✅ Production |
+| SEED | API SEED / webhook custom | ⏳ |
+| CNSS / INAM | Stacks dédiées | 📋 Spécifié |
 
-## Phase 4 — Scale
+## Phase 4 - Scale (à venir)
 
 | Item | Description |
 |------|-------------|
@@ -51,20 +62,27 @@
 | Facturation client SEDANA | Export conso par tenant |
 | Déduplication webhooks | Redis `message_id` |
 | Marketing Messages API | -7 % frais marketing |
+| Scission `rossignol_whatsapp` | Extraction bot depuis `sedana_baileys` |
+| Signature webhook Meta | `X-Hub-Signature-256` |
 
-## Estimation « router utilisable clients »
+## Correctifs récents (juin 2026)
 
-| Livrable | Délai réaliste |
-|----------|----------------|
-| Menu global + GLOBAL MENU + forward 1 client | **Demain** (4–6 h dev) |
-| 3 clients routés | **+2–3 j** |
-| Portal complet | **2 semaines** |
+| Version | Correctif |
+|---------|-----------|
+| v16.0.1.21 | Consentement CGU + fix fenêtre 24h webhook (`skip_window_check`) |
+| v16.0.1.20 | Fenêtre 24h modèle + garde-fou outbound |
+| v16.0.4.18 (Rossignol) | Client fédéré, location, i18n, hub outbound |
 
 ## Backlog technique
 
-- [ ] Scinder `sedana_whatsapp_hub` / `sedana_whatsapp_client`
-- [ ] Endpoint unifié `/api/v1/whatsapp/incoming`
-- [ ] Instance Odoo hub dédiée SEDANA
-- [ ] `wa-api.sedana.cc` distinct de Rossignol
+- [x] **Design fédéré** - voir [Hub fédéré & clients](/doc/19-architecture-federée-hub-client)
+- [x] Module `sedana_whatsapp_hub` (stack dédiée)
+- [x] Modèle `tenant_link` (URLs dynamiques)
+- [x] Endpoint unifié `/api/v1/whatsapp/incoming`
+- [x] Instance Odoo hub dédiée SEDANA
+- [x] `wa-api.sedana.cc` distinct de Rossignol
+- [x] Consentement + langue avant routage
+- [ ] Scinder `sedana_whatsapp_client` / `rossignol_whatsapp`
 - [ ] CI tests webhook payload fixtures
 - [ ] Signature webhook Meta
+- [ ] Dashboard conso templates automatisé

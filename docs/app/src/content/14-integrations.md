@@ -1,6 +1,6 @@
 # Intégrations
 
-## SEED Messages — SMS + Email (unifié)
+## SEED Messages - SMS + Email (unifié)
 
 **Fournisseur :** [SEED Messages](https://messages.seed.tg/developers/endpoints)  
 **Documentation API :** https://messages.seed.tg/developers/endpoints
@@ -37,7 +37,7 @@ X-API-Key: lks_live_xxxxxxxxxxxxx
 {
   "to": "client@example.com",
   "from_email": "noreply@rossignol-karaoke.com",
-  "subject": "Confirmation réservation — Rossignol Karaoke",
+  "subject": "Confirmation réservation - Rossignol Karaoke",
   "text": "Votre réservation est confirmée.",
   "html": "<p>Votre réservation est <strong>confirmée</strong>.</p>"
 }
@@ -89,8 +89,8 @@ SEED_MESSAGES_COUNTRY=TG
 | Événement | SMS client | Email client | Email admin |
 |-----------|------------|--------------|-------------|
 | Création réservation (API) | ✅ | ✅ | ✅ |
-| Confirmation (admin) | ✅ | ✅ | — |
-| Annulation | ✅ | ✅ | — |
+| Confirmation (admin) | ✅ | ✅ | - |
+| Annulation | ✅ | ✅ | - |
 
 ### Implémentation
 

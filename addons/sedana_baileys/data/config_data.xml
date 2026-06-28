@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
+        <record id="config_whatsapp_provider" model="ir.config_parameter">
+            <field name="key">sedana_baileys.whatsapp_provider</field>
+            <field name="value">wa_hub</field>
+        </record>
+        <record id="config_hub_api_url" model="ir.config_parameter">
+            <field name="key">sedana_baileys.hub_api_url</field>
+            <field name="value">https://wa-api.sedana.cc</field>
+        </record>
+        <record id="config_hub_tenant_code" model="ir.config_parameter">
+            <field name="key">sedana_baileys.hub_tenant_code</field>
+            <field name="value">ROSSIGNOL</field>
+        </record>
+        <record id="config_plus_otp_subscribed" model="ir.config_parameter">
+            <field name="key">sedana_baileys.plus_otp_subscribed</field>
+            <field name="value">true</field>
+        </record>
+        <record id="config_plus_otp_web_url" model="ir.config_parameter">
+            <field name="key">sedana_baileys.plus_otp_web_url</field>
+            <field name="value">https://rossignol.sedana.cc</field>
+        </record>
         <record id="config_baileys_enabled" model="ir.config_parameter">
             <field name="key">sedana_baileys.enabled</field>
             <field name="value">false</field>
@@ -45,21 +65,14 @@
             <field name="key">sedana_baileys.cloud_verify_token</field>
             <field name="value">rossignol-cloud</field>
         </record>
-        <record id="config_whatsapp_hub_mode" model="ir.config_parameter">
-            <field name="key">sedana_whatsapp.hub_mode</field>
-            <field name="value">local</field>
+        <record id="config_hub_api_key" model="ir.config_parameter">
+            <field name="key">sedana_baileys.hub_api_key</field>
+            <field name="value"></field>
         </record>
-        <record id="config_whatsapp_global_menu" model="ir.config_parameter">
-            <field name="key">sedana_whatsapp.global_menu_keyword</field>
-            <field name="value">GLOBAL MENU</field>
+        <record id="config_enforce_consent" model="ir.config_parameter">
+            <field name="key">sedana_baileys.enforce_consent</field>
+            <field name="value">true</field>
         </record>
-        <record id="config_whatsapp_wa_api_url" model="ir.config_parameter">
-            <field name="key">sedana_whatsapp.wa_api_url</field>
-            <field name="value">https://wa-api.sedana.cc</field>
-        </record>
-        <record id="config_whatsapp_wa_portal_url" model="ir.config_parameter">
-            <field name="key">sedana_whatsapp.wa_portal_url</field>
-            <field name="value">https://wa-portal.sedana.cc</field>
-        </record>
+
     </data>
 </odoo>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sedana_whatsapp_client_form" model="ir.ui.view">
+        <field name="name">sedana.whatsapp.client.form</field>
+        <field name="model">sedana.whatsapp.client</field>
+        <field name="arch" type="xml">
+            <form string="Client WhatsApp">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom affiché"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identité">
+                            <field name="code"/>
+                            <field name="active"/>
+                            <field name="booking_url" widget="url"/>
+                            <field name="payment_url" widget="url"/>
+                        </group>
+                        <group string="Lieu établissement (menu 4)">
+                            <field name="venue_latitude"/>
+                            <field name="venue_longitude"/>
+                            <field name="venue_address" placeholder="Adresse affichée sous la carte WhatsApp"/>
+                            <field name="venue_maps_url" widget="url"
+                                   placeholder="Généré automatiquement si vide"/>
+                        </group>
+                    </group>
+                    <group string="Clés API hub" groups="base.group_system">
+                        <field name="hub_api_key_ids" nolabel="1">
+                            <tree editable="bottom">
+                                <field name="name"/>
+                                <field name="api_key"/>
+                                <field name="is_primary"/>
+                                <field name="active"/>
+                                <field name="synced_at" readonly="1"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sedana_whatsapp_client_tree" model="ir.ui.view">
+        <field name="name">sedana.whatsapp.client.tree</field>
+        <field name="model">sedana.whatsapp.client</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="venue_latitude"/>
+                <field name="venue_longitude"/>
+                <field name="venue_address"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_sedana_whatsapp_client" model="ir.actions.act_window">
+        <field name="name">Lieu &amp; client WhatsApp</field>
+        <field name="res_model">sedana.whatsapp.client</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configurez les coordonnées GPS et l'adresse de l'établissement.
+            </p>
+            <p>
+                Ces champs alimentent le menu <strong>4 - Venir à Rossignol</strong> :
+                demande de position, calcul du trajet (OSRM) et pin WhatsApp.
+            </p>
+        </field>
+    </record>
+</odoo>

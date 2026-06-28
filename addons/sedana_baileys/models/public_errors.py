@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Messages d'erreur publics — sans détails techniques ni fournisseurs."""
+"""Messages d'erreur publics - sans détails techniques ni fournisseurs."""
 
 
 def otp_send_error(exc):
@@ -18,9 +18,9 @@ def otp_verify_error(exc):
     known = {
         'Aucun code en attente pour ce numéro':
             'Aucun code en attente. Demandez un nouveau code.',
-        'Code expiré — demandez un nouveau code':
+        'Code expiré - demandez un nouveau code':
             'Code expiré. Demandez un nouveau code.',
-        'Trop de tentatives — demandez un nouveau code':
+        'Trop de tentatives - demandez un nouveau code':
             'Trop de tentatives. Demandez un nouveau code.',
         'Code incorrect':
             'Code incorrect.',

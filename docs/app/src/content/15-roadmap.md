@@ -11,7 +11,7 @@
 | Intégrations (SMS, paiement) | ~0 % |
 | Documentation | ~95 % (ce portail) |
 
-## Phase A — MVP Production (priorité haute)
+## Phase A - MVP Production (priorité haute)
 
 | # | Tâche | Effort |
 |---|-------|--------|
@@ -23,7 +23,7 @@
 | 6 | Page annulation client | 1j |
 | 7 | Corriger upstream Nginx pour Docker | 0.5j |
 
-## Phase B — Exploitation
+## Phase B - Exploitation
 
 | # | Tâche | Effort |
 |---|-------|--------|
@@ -34,7 +34,7 @@
 | 12 | CI/CD GitHub Actions | 1j |
 | 13 | Sauvegarde PostgreSQL automatisée | 0.5j |
 
-## Phase C — Fonctionnalités avancées (v2)
+## Phase C - Fonctionnalités avancées (v2)
 
 | # | Tâche | Effort |
 |---|-------|--------|

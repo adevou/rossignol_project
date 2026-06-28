@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.hub_api_url'"/>
+            <value eval="'https://wa-api.sedana.cc'"/>
+        </function>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.hub_tenant_code'"/>
+            <value eval="'ROSSIGNOL'"/>
+        </function>
+    </data>
+</odoo>

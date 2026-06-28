@@ -4,7 +4,7 @@
 
 **Rossignol Karaoke** est un établissement de karaoké privatif situé à Kégué, Lomé (Togo). Il propose trois salles distinctes, un service de bar et de restauration.
 
-Ce projet — **Rossignol Booking** — met en place un **système de réservation en ligne** permettant aux clients de réserver une salle 24h/24, et aux administrateurs de centraliser la gestion des créneaux.
+Ce projet - **Rossignol Booking** - met en place un **système de réservation en ligne** permettant aux clients de réserver une salle 24h/24, et aux administrateurs de centraliser la gestion des créneaux.
 
 | Information | Valeur |
 |-------------|--------|
@@ -16,11 +16,11 @@ Ce projet — **Rossignol Booking** — met en place un **système de réservati
 
 ## Objectifs métier
 
-1. **Permettre la réservation en ligne** — formulaire accessible depuis le site web, sans appel téléphonique
-2. **Réduire la charge du personnel** — moins d'appels pour vérifier les disponibilités
-3. **Améliorer l'expérience client** — parcours fluide, mobile-first (70 % des utilisateurs sur smartphone)
-4. **Centraliser les réservations** — un seul back-office pour toutes les salles
-5. **Optimiser le taux d'occupation** — visibilité en temps réel des créneaux libres
+1. **Permettre la réservation en ligne** - formulaire accessible depuis le site web, sans appel téléphonique
+2. **Réduire la charge du personnel** - moins d'appels pour vérifier les disponibilités
+3. **Améliorer l'expérience client** - parcours fluide, mobile-first (70 % des utilisateurs sur smartphone)
+4. **Centraliser les réservations** - un seul back-office pour toutes les salles
+5. **Optimiser le taux d'occupation** - visibilité en temps réel des créneaux libres
 
 ## Critères de succès
 

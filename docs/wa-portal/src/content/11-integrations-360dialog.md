@@ -7,17 +7,29 @@
 | **Sandbox** | Dev, tests `START` | `waba-sandbox.360dialog.io` |
 | **Production** | SEDANA WABA +228 70 42 21 48 | `waba-v2.360dialog.io` |
 
-## Configuration production (SEDANA)
+## Configuration production (SEDANA - juin 2026)
 
-| Paramètre | Valeur pilote |
-|-----------|---------------|
+| Paramètre | Valeur |
+|-----------|--------|
 | Display Name | Sedana |
 | WABA | Live |
-| Channel Webhook URL | `https://api-rossignol.sedana.cc/api/v1/whatsapp/cloud/webhook` |
-| WABA Webhook URL | N/A (géré par 360dialog) |
-| API Key | Générée dans Channel Details |
+| Channel Webhook URL | `https://wa-api.sedana.cc/api/v1/whatsapp/cloud/webhook` |
+| Verify token | `rossignol-cloud` (ou `sedana-wa-hub` selon env) |
+| API Key | Générée dans Channel Details - **hub uniquement** |
 | Abonnement | Regular €49/mois |
 | Limite | 2 000 users / 24h |
+
+## Chaîne webhook (production)
+
+```mermaid
+flowchart LR
+    M[360dialog / Meta] -->|POST webhook| CF[Cloudflare Tunnel]
+    CF --> GW[dialog360-gateway :4310]
+    GW -->|proxy| O[Odoo hub :8069]
+    O -->|POST /messages| M
+```
+
+Le **gateway** vérifie le token GET et transmet le POST vers Odoo. Le port hôte **4310** pointe vers le gateway, pas directement vers Odoo.
 
 ## Enregistrement webhook
 
@@ -31,7 +43,14 @@ curl -X POST "https://waba-v2.360dialog.io/v1/configs/webhook" \
 Script projet :
 
 ```bash
-./scripts/whatsapp-cloud-register-webhook.sh https://api-rossignol.sedana.cc
+./scripts/whatsapp-cloud-register-webhook.sh https://wa-api.sedana.cc
+```
+
+Ou via API admin hub :
+
+```bash
+curl -X POST "https://wa-api.sedana.cc/api/v1/whatsapp/webhook/register" \
+  -H "X-API-Key: ${WA_HUB_ADMIN_API_KEY}"
 ```
 
 ## Différences sandbox / production
@@ -68,6 +87,8 @@ Structure Meta standard :
 }
 ```
 
+Types traités par le hub : `text`, `interactive`, `button`, `location`.
+
 ## Statuts sortants
 
 ```json
@@ -80,7 +101,7 @@ Structure Meta standard :
 }
 ```
 
-Le hub doit logger `status === failed` pour diagnostic.
+Le hub logue `status === failed` dans `sedana.whatsapp.message.log`.
 
 ## Templates WABA
 
@@ -90,13 +111,15 @@ Le hub doit logger `status === failed` pour diagnostic.
 | **Utility** | Confirmation réservation, rappel RDV |
 | **Marketing** | Promos Rossignol (opt-in requis) |
 
-Création : 360dialog Hub → Templates → soumission Meta (24–48h).
+Création : 360dialog Hub → Templates → soumission Meta (24-48h).
 
 ## Checklist mise en production
 
-- [ ] Clé API production générée
-- [ ] Webhook HTTPS accessible (Cloudflare Tunnel)
-- [ ] `GET` verify token OK
-- [ ] Test `POST` message depuis téléphone **externe**
+- [x] Clé API production générée (hub)
+- [x] Webhook HTTPS accessible (`wa-api.sedana.cc`)
+- [x] Gateway `dialog360-gateway` opérationnel
+- [x] `GET` verify token OK (`rossignol-cloud`)
+- [x] Test `POST` message depuis téléphone **externe**
 - [ ] Auto-recharge 360dialog activée
-- [ ] Clé **non** commitée dans git (`.env` uniquement)
+- [x] Clé **non** commitée dans git (`.env` uniquement)
+- [x] Rossignol sans clé 360dialog (`migrate_clear_cloud_key.xml`)

@@ -4,49 +4,132 @@
         <field name="name">sedana.baileys.settings.form</field>
         <field name="model">sedana.baileys.settings</field>
         <field name="arch" type="xml">
-            <form string="Configuration WhatsApp Pro">
+            <form string="Configuration WhatsApp">
                 <sheet>
                     <div class="oe_title">
-                        <h1>WhatsApp Pro</h1>
+                        <h1>Configuration WhatsApp</h1>
                         <p class="text-muted">
-                            Liez votre numéro WhatsApp par QR code ou par code de liaison.
+                            Choisissez comment Rossignol reçoit et envoie les messages WhatsApp.
                         </p>
                     </div>
 
-                    <group string="Connexion WhatsApp">
-                        <field name="status_message" widget="baileys_link_panel" nolabel="1" colspan="2"/>
-                        <field name="status_connected" invisible="1"/>
-                        <field name="status_phone" invisible="1"/>
-                        <field name="status_qr_pending" invisible="1"/>
-                        <field name="qr_data_url" invisible="1"/>
-                        <field name="qr_image" invisible="1"/>
-                        <field name="pairing_code" invisible="1"/>
-                        <field name="pairing_code_display" invisible="1"/>
-                        <field name="link_phone" invisible="1"/>
+                    <group string="Canal actif">
+                        <field name="whatsapp_provider" widget="radio" nolabel="1" colspan="2"/>
+                        <field name="is_provider_wa_hub" invisible="1"/>
+                        <field name="is_provider_cloud" invisible="1"/>
+                        <field name="is_provider_baileys" invisible="1"/>
                     </group>
 
                     <group>
                         <group string="Activation">
                             <field name="enabled"/>
                             <field name="otp_required"/>
+                            <field name="proactive_messages"/>
+                            <field name="plus_otp_subscribed"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_otp_web_url" placeholder="https://wa-api.sedana.cc"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_payment_mode"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_payment_managed_by_hub"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_payment_web_url" placeholder="https://wa-api.sedana.cc"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_vtc_subscribed"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_vtc_whatsapp" placeholder="+228…"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
+                            <field name="plus_vtc_provider"
+                                   attrs="{'readonly': [('is_provider_wa_hub', '=', True)]}"/>
                         </group>
-                        <group string="Service WhatsApp Pro">
-                            <field name="service_url" placeholder="http://baileys:3002"/>
-                            <field name="api_key" widget="password"/>
+                        <group string="URLs publiques">
+                            <field name="booking_url" placeholder="https://rossignol.sedana.cc/reservation"/>
+                            <field name="payment_url" placeholder="https://rossignol.sedana.cc/paiement"/>
+                            <field name="odoo_public_url" placeholder="https://api-rossignol.sedana.cc"/>
                         </group>
                     </group>
 
-                    <group>
-                        <group string="URLs publiques">
-                            <field name="booking_url" placeholder="https://rossignol-karaoke.com/reservation"/>
-                            <field name="payment_url" placeholder="https://rossignol-karaoke.com/paiement"/>
-                            <field name="odoo_public_url" placeholder="https://api.rossignol-karaoke.com"/>
-                        </group>
-                        <group string="Sécurité">
-                            <field name="booking_token_secret" widget="password"
-                                   placeholder="Laisser vide pour ne pas modifier"/>
-                        </group>
-                    </group>
+                    <notebook>
+                        <page string="WA Hub Pro" attrs="{'invisible': [('is_provider_wa_hub', '=', False)]}">
+                            <div class="alert alert-info mb-3" role="alert">
+                                <strong>Portal fédéré SEDANA</strong> - le numéro WhatsApp et 360dialog
+                                sont gérés uniquement sur <code>wa-api.sedana.cc</code>.
+                                Rossignol exécute le bot et délègue <em>tous</em> les envois (réponses bot,
+                                OTP, confirmations) au hub via l'API <code>/api/v1/whatsapp/outbound</code>.
+                                Aucune clé 360dialog n'est requise sur Rossignol.
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="hub_api_url" placeholder="https://wa-api.sedana.cc"/>
+                                    <field name="hub_tenant_code"/>
+                                    <field name="hub_active_keys_count" readonly="1"/>
+                                    <button name="action_sync_plus_otp" type="object"
+                                            string="Synchroniser services PLUS (OTP + paiement + VTC)"
+                                            class="btn-secondary"/>
+                                </group>
+                                <group>
+                                    <field name="hub_incoming_url" readonly="1"
+                                           string="URL backend (hub → Rossignol)"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Synchronisez les clés API (hub ↔ Rossignol) avec
+                                <code>./scripts/sync-rossignol-hub-key.sh</code>
+                                après chaque création ou révocation sur le portal WA.
+                                Ces clés servent à l'authentification mutuelle (entrant + sortant).
+                            </p>
+                        </page>
+
+                        <page string="360dialog direct" attrs="{'invisible': [('is_provider_cloud', '=', False)]}">
+                            <div class="alert alert-info mb-3" role="alert">
+                                <strong>360dialog sans hub</strong> - le webhook Meta/360dialog pointe
+                                directement sur cette instance Rossignol. Entrant et sortant passent
+                                par l'API Cloud configurée ci-dessous.
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="cloud_api_base"/>
+                                    <field name="cloud_api_key" widget="password"/>
+                                    <field name="cloud_verify_token"/>
+                                </group>
+                                <group>
+                                    <field name="cloud_webhook_url" readonly="1"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Enregistrez l'URL webhook chez 360dialog avec le verify token ci-dessus.
+                            </p>
+                        </page>
+
+                        <page string="Baileys" attrs="{'invisible': [('is_provider_baileys', '=', False)]}">
+                            <div class="alert alert-info mb-3" role="alert">
+                                <strong>WhatsApp Pro (Baileys)</strong> - microservice Node.js local,
+                                liaison par QR code ou code de pairing. Indépendant du hub SEDANA.
+                            </div>
+                            <group string="Connexion WhatsApp">
+                                <field name="status_message" widget="baileys_link_panel" nolabel="1" colspan="2"/>
+                                <field name="status_connected" invisible="1"/>
+                                <field name="status_phone" invisible="1"/>
+                                <field name="status_qr_pending" invisible="1"/>
+                                <field name="qr_data_url" invisible="1"/>
+                                <field name="qr_image" invisible="1"/>
+                                <field name="pairing_code" invisible="1"/>
+                                <field name="pairing_code_display" invisible="1"/>
+                                <field name="link_phone" invisible="1"/>
+                            </group>
+                            <group string="Microservice Baileys">
+                                <field name="service_url" placeholder="http://baileys:3002"/>
+                                <field name="api_key" widget="password"/>
+                            </group>
+                        </page>
+
+                        <page string="Sécurité">
+                            <group>
+                                <field name="booking_token_secret" widget="password"
+                                       placeholder="Laisser vide pour ne pas modifier"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
                 <footer>
                     <button name="action_save" string="Enregistrer" type="object" class="btn-primary"/>
@@ -57,7 +140,7 @@
     </record>
 
     <record id="action_sedana_baileys_settings" model="ir.actions.act_window">
-        <field name="name">Configuration WhatsApp Pro</field>
+        <field name="name">Configuration WhatsApp</field>
         <field name="res_model">sedana.baileys.settings</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="whatsapp_client_rossignol" model="sedana.whatsapp.client">
+            <field name="code">ROSSIGNOL</field>
+            <field name="name">Rossignol Karaoké</field>
+            <field name="booking_url">https://rossignol.sedana.cc/reservation</field>
+            <field name="payment_url">https://rossignol.sedana.cc/paiement</field>
+            <field name="venue_latitude">6.1890569</field>
+            <field name="venue_longitude">1.2395867</field>
+            <field name="venue_address">Kégué, à 200m de l'Hôtel O'Balkan, Lomé, Togo</field>
+            <field name="venue_maps_url">https://www.google.com/maps/dir/?api=1&amp;destination=6.1890569,1.2395867</field>
+        </record>
+    </data>
+</odoo>

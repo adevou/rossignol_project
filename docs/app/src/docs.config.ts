@@ -20,7 +20,7 @@ import type { DocsAppsConfig } from 'docs-apps';
 export const config: DocsAppsConfig = {
   project: {
     organization: 'SEDANA',
-    title: 'Rossignol Booking — Documentation technique',
+    title: 'Rossignol Booking - Documentation technique',
     summary:
       'Système de réservation en ligne pour les salles de karaoké privatives de Rossignol Karaoke (Lomé, Togo). Stack : Odoo 16 (LikOS) + Next.js 14 + PostgreSQL + Docker.',
     eyebrow: 'Cahier de spécifications & guide développeur',

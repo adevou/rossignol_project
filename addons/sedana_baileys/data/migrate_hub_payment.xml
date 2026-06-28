@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.plus_payment_mode'"/>
+            <value eval="'client'"/>
+        </function>
+        <function model="ir.config_parameter" name="set_param">
+            <value eval="'sedana_baileys.plus_payment_managed_by_hub'"/>
+            <value eval="'false'"/>
+        </function>
+        <function model="sedana.whatsapp.hub.client" name="fetch_plus_payment_subscription"/>
+    </data>
+</odoo>

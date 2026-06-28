@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_wa_flow_designer" model="res.groups">
+        <field name="name">Concepteur parcours WhatsApp</field>
+        <field name="category_id" ref="rossignol_booking.module_category_rossignol"/>
+        <field name="implied_ids" eval="[(4, ref('rossignol_booking.group_rossignol_manager'))]"/>
+    </record>
+</odoo>

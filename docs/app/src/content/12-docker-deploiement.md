@@ -4,7 +4,7 @@
 
 | Service | Image | Port local | Rôle |
 |---------|-------|------------|------|
-| `db` | postgres:15 | — (interne) | Base de données |
+| `db` | postgres:15 | - (interne) | Base de données |
 | `web` | liksoft/likos:v16-0-4 | 4300→8069 | Odoo API + back-office |
 | `frontend` | build `Dockerfile.dev` | 3000 | Next.js |
 | `redis` | redis:7-alpine | 6379 | Cache (prévu) |

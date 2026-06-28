@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sedana_wa_flow_tree" model="ir.ui.view">
+        <field name="name">sedana.wa.flow.tree</field>
+        <field name="model">sedana.wa.flow</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="client_code"/>
+                <field name="version"/>
+                <field name="step_count"/>
+                <field name="is_published"/>
+                <field name="use_flow_engine"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sedana_wa_flow_form" model="ir.ui.view">
+        <field name="name">sedana.wa.flow.form</field>
+        <field name="model">sedana.wa.flow</field>
+        <field name="arch" type="xml">
+            <form string="Parcours WhatsApp">
+                <header>
+                    <button name="action_open_visual_editor" type="object"
+                            string="Éditeur visuel" class="btn-primary"
+                            icon="fa-sitemap"/>
+                    <field name="is_published" widget="boolean_toggle"/>
+                    <field name="use_flow_engine" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_open_visual_editor" icon="fa-sitemap">
+                            <field name="step_count" widget="statinfo" string="Étapes"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="client_code"/>
+                            <field name="version"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="session_state_key"/>
+                            <field name="transition_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description du parcours pour les développeurs…"/>
+                    <group string="Validation">
+                        <field name="validation_notes" readonly="1" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Étapes" name="steps">
+                            <field name="step_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="key"/>
+                                    <field name="name"/>
+                                    <field name="step_type"/>
+                                    <field name="session_state"/>
+                                    <field name="action_code"/>
+                                    <field name="pos_x"/>
+                                    <field name="pos_y"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Transitions" name="transitions">
+                            <field name="transition_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="from_step_id"/>
+                                    <field name="to_step_id"/>
+                                    <field name="label"/>
+                                    <field name="trigger_type"/>
+                                    <field name="trigger_value"/>
+                                    <field name="condition_expr"/>
+                                    <field name="branch"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sedana_wa_flow" model="ir.actions.act_window">
+        <field name="name">Parcours WhatsApp</field>
+        <field name="res_model">sedana.wa.flow</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez un parcours WhatsApp visuel pour le bot Rossignol.
+            </p>
+            <p>
+                Utilisez l'éditeur OWL pour définir menus, messages, conditions
+                et actions métier sans modifier le code Python.
+            </p>
+        </field>
+    </record>
+</odoo>

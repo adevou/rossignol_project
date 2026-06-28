@@ -96,9 +96,9 @@ erDiagram
 
 Fichiers XML dans `addons/rossignol_booking/data/` :
 
-- `salle_data.xml` — 3 salles + équipements + horaires
-- `equipement_type_data.xml` — types d'équipements
-- `circonstance_data.xml` — 6 circonstances
+- `salle_data.xml` - 3 salles + équipements + horaires
+- `equipement_type_data.xml` - types d'équipements
+- `circonstance_data.xml` - 6 circonstances
 
 ## Groupes de sécurité
 

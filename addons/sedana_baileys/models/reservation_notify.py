@@ -17,7 +17,7 @@ class BaileysReservationNotify(models.AbstractModel):
         config = self.env['sedana.baileys.client']._config()
         if not config.get('enabled'):
             return
-        self.env['sedana.baileys.client'].send_text(phone, text)
+        self.env['sedana.whatsapp.outbound'].send_text(phone, text)
 
     @api.model
     def notify_reservation_created(self, reservation):
@@ -25,7 +25,7 @@ class BaileysReservationNotify(models.AbstractModel):
         if not phone:
             return
         text = (
-            f"ROSSIGNOL — Réservation {reservation.reference} enregistrée.\n"
+            f"ROSSIGNOL - Réservation {reservation.reference} enregistrée.\n"
             f"Salle : {reservation.salle_id.name}\n"
             f"Date : {reservation.date_debut}\n"
             f"Montant : {int(reservation.montant_total):,} FCFA\n"
@@ -39,8 +39,8 @@ class BaileysReservationNotify(models.AbstractModel):
         if not phone:
             return
         text = (
-            f"ROSSIGNOL — Réservation {reservation.reference} CONFIRMÉE !\n"
-            f"{reservation.salle_id.name} — {reservation.date_debut}\n"
+            f"ROSSIGNOL - Réservation {reservation.reference} CONFIRMÉE !\n"
+            f"{reservation.salle_id.name} - {reservation.date_debut}\n"
             f"À payer sur place : {int(reservation.montant_total):,} FCFA".replace(',', ' ')
         )
         self._send_if_enabled(phone, text)
@@ -50,5 +50,5 @@ class BaileysReservationNotify(models.AbstractModel):
         phone = reservation.client_telephone or (reservation.client_id.telephone if reservation.client_id else None)
         if not phone:
             return
-        text = f"ROSSIGNOL — Réservation {reservation.reference} ANNULÉE."
+        text = f"ROSSIGNOL - Réservation {reservation.reference} ANNULÉE."
         self._send_if_enabled(phone, text)

@@ -36,7 +36,7 @@ flowchart TB
 | **API** | Odoo HTTP Controllers | REST JSON, JWT, CORS, validation métier |
 | **Métier** | Odoo ORM (module custom) | Modèles, contraintes, workflows |
 | **Persistance** | PostgreSQL | Données Odoo (salles, réservations, clients) |
-| **Cache** | Redis | Prévu pour sessions JWT — **non branché** |
+| **Cache** | Redis | Prévu pour sessions JWT - **non branché** |
 | **Reverse proxy** | Nginx | TLS, rate limiting, CORS prod (profil `production`) |
 | **Documentation** | Vite + docs-apps | Portail specs (port 5173) |
 
@@ -65,7 +65,7 @@ flowchart TB
 | `frontend` | `git@github.com:adevou/rossignol-frontend.git` |
 | `docs/components` | `git@github.com:FlowAfricaStudios/docs-apps-components.git` |
 
-## Flux de données — création réservation
+## Flux de données - création réservation
 
 ```mermaid
 sequenceDiagram

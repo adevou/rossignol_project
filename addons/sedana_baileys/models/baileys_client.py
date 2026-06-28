@@ -58,8 +58,16 @@ class BaileysClient(models.AbstractModel):
         self._sync_public_urls_from_env()
         ICP = self.env['ir.config_parameter'].sudo()
 
+        def _hub_tenant_code():
+            icp_val = (ICP.get_param(f'{PARAM_PREFIX}hub_tenant_code') or '').strip().upper()
+            env_val = (os.environ.get('WA_HUB_TENANT_CODE') or '').strip().upper()
+            for candidate in (icp_val, env_val, 'ROSSIGNOL'):
+                if candidate and not candidate.isdigit():
+                    return candidate
+            return icp_val or env_val or 'ROSSIGNOL'
+
         def param(key, env_key=None, default=''):
-            if env_key and key in ('booking_url', 'payment_url', 'odoo_public_url'):
+            if env_key and key in ('booking_url', 'payment_url', 'odoo_public_url', 'hub_api_url'):
                 return self._resolve_public_url(f'{PARAM_PREFIX}{key}', env_key, default)
             value = ICP.get_param(f'{PARAM_PREFIX}{key}')
             if value:
@@ -75,8 +83,13 @@ class BaileysClient(models.AbstractModel):
         if not payment_url:
             payment_url = booking_url.replace('/reservation', '/paiement')
 
+        provider = param('whatsapp_provider', 'WHATSAPP_PROVIDER', 'baileys')
+        if provider not in ('wa_hub', 'cloud_360', 'baileys'):
+            provider = 'baileys'
+
         return {
             'enabled': param('enabled', 'BAILEYS_ENABLED', 'false').lower() in ('1', 'true', 'yes'),
+            'whatsapp_provider': provider,
             'service_url': param('service_url', 'BAILEYS_SERVICE_URL', 'http://baileys:3002').rstrip('/'),
             'api_key': param('api_key', 'BAILEYS_API_KEY', 'change-me-baileys-key'),
             'otp_required': param('otp_required', 'BOOKING_OTP_REQUIRED', 'true').lower() in ('1', 'true', 'yes'),
@@ -85,7 +98,52 @@ class BaileysClient(models.AbstractModel):
             'odoo_public_url': param(
                 'odoo_public_url', 'ODOO_PUBLIC_URL', 'https://api-rossignol.sedana.cc',
             ),
+            'hub_api_url': param(
+                'hub_api_url', 'WA_HUB_API_URL', 'https://wa-api.sedana.cc',
+            ).rstrip('/'),
+            'hub_tenant_code': _hub_tenant_code(),
+            'plus_otp_subscribed': param(
+                'plus_otp_subscribed', 'PLUS_OTP_SUBSCRIBED', 'false',
+            ).lower() in ('1', 'true', 'yes'),
+            'plus_otp_web_url': param('plus_otp_web_url', 'PLUS_OTP_WEB_URL', '').rstrip('/'),
+            'plus_payment_mode': param('plus_payment_mode', 'PLUS_PAYMENT_MODE', 'client'),
+            'plus_payment_managed_by_hub': param(
+                'plus_payment_managed_by_hub', 'PLUS_PAYMENT_MANAGED_BY_HUB', 'false',
+            ).lower() in ('1', 'true', 'yes'),
+            'plus_payment_web_url': param(
+                'plus_payment_web_url', 'PLUS_PAYMENT_WEB_URL', '',
+            ).rstrip('/'),
+            'plus_vtc_subscribed': param(
+                'plus_vtc_subscribed', 'PLUS_VTC_SUBSCRIBED', 'false',
+            ).lower() in ('1', 'true', 'yes'),
+            'plus_vtc_whatsapp': param('plus_vtc_whatsapp', 'PLUS_VTC_WHATSAPP', ''),
+            'plus_vtc_provider': param('plus_vtc_provider', 'PLUS_VTC_PROVIDER', 'WWVTC'),
+            'enforce_consent': param(
+                'enforce_consent', 'WHATSAPP_ENFORCE_CONSENT', 'true',
+            ).lower() in ('1', 'true', 'yes'),
+            'cloud_api_key': param('cloud_api_key', 'WHATSAPP_CLOUD_API_KEY', ''),
+            'cloud_api_base': param(
+                'cloud_api_base', 'WHATSAPP_CLOUD_API_BASE', 'https://waba-v2.360dialog.io',
+            ).rstrip('/'),
+            'cloud_verify_token': param(
+                'cloud_verify_token', 'WHATSAPP_CLOUD_VERIFY_TOKEN', 'rossignol-cloud',
+            ),
+            'proactive_messages': param(
+                'proactive_messages', 'WHATSAPP_PROACTIVE_MESSAGES', 'false',
+            ).lower() in ('1', 'true', 'yes'),
         }
+
+    @api.model
+    def proactive_messages_enabled(self):
+        return bool(self._config().get('proactive_messages'))
+
+    @api.model
+    def get_whatsapp_provider(self):
+        return self._config().get('whatsapp_provider') or 'baileys'
+
+    @api.model
+    def is_provider(self, name):
+        return self.get_whatsapp_provider() == name
 
     @api.model
     def _request(self, method, path, payload=None):
@@ -108,7 +166,7 @@ class BaileysClient(models.AbstractModel):
                 return json.loads(body) if body else {}
         except urllib.error.HTTPError as exc:
             error_body = exc.read().decode('utf-8', errors='replace')
-            _logger.error('Baileys HTTP %s — %s', exc.code, error_body)
+            _logger.error('Baileys HTTP %s - %s', exc.code, error_body)
             try:
                 return json.loads(error_body)
             except json.JSONDecodeError:
@@ -133,7 +191,7 @@ class BaileysClient(models.AbstractModel):
                 return json.loads(body) if body else {}
         except urllib.error.HTTPError as exc:
             error_body = exc.read().decode('utf-8', errors='replace')
-            _logger.error('Baileys HTTP %s — %s', exc.code, error_body)
+            _logger.error('Baileys HTTP %s - %s', exc.code, error_body)
             try:
                 parsed = json.loads(error_body)
             except json.JSONDecodeError:

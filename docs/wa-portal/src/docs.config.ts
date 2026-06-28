@@ -23,9 +23,9 @@ import type { DocsAppsConfig } from 'docs-apps';
 export const config: DocsAppsConfig = {
   project: {
     organization: 'SEDANA',
-    title: 'SEDANA WA Portal — Documentation technique',
+    title: 'SEDANA WA Portal - Documentation technique',
     summary:
-      'Plateforme WhatsApp Business multi-client : hub central SEDANA, routage vers backends métier (Rossignol, SEED, AYAEL…), sessions, 360dialog Cloud API, tunnel Cloudflare.',
+      'Plateforme WhatsApp Business multi-client : hub SEDANA PLUS, consentement CGU, routage fédéré (Rossignol, ZENA, METEO…), 360dialog Cloud API, gateway, tunnel Cloudflare.',
     eyebrow: 'Cahier de spécifications & guide développeur',
     logoInitials: 'WA',
     meta: [
@@ -36,8 +36,8 @@ export const config: DocsAppsConfig = {
     ],
     stats: [
       { value: '1', label: 'Numéro WABA hub' },
-      { value: 'N', label: 'Clients routés' },
-      { value: '24h', label: 'Fenêtre service' },
+      { value: '3+', label: 'Clients actifs' },
+      { value: 'CGU', label: 'Consentement requis' },
       { value: '360dialog', label: 'BSP Meta' },
     ],
   },
@@ -72,6 +72,7 @@ export const config: DocsAppsConfig = {
       kind: 'group',
       children: [
         { id: 'arch', label: 'Architecture globale', contentId: '05-architecture', icon: Boxes },
+        { id: 'federated', label: 'Hub fédéré & clients', contentId: '19-architecture-federée-hub-client', icon: Layers },
         { id: 'stack', label: 'Stack technologique', contentId: '06-stack-technique', icon: Server },
         { id: 'data', label: 'Modèle de données', contentId: '07-modele-donnees', icon: Database },
         { id: 'hub-api', label: 'API Hub SEDANA', contentId: '08-api-hub', icon: Code2 },
@@ -97,6 +98,7 @@ export const config: DocsAppsConfig = {
       children: [
         { id: 'dev', label: 'Guide développeur', contentId: '15-guide-developpeur', icon: Code2 },
         { id: 'billing', label: 'Facturation Meta', contentId: '17-facturation-templates', icon: Plug },
+        { id: 'ops-plus', label: 'Exploitation PLUS', contentId: '20-exploitation-plus', icon: Settings },
         { id: 'roadmap', label: 'Roadmap & phases', contentId: '18-roadmap', icon: Lock },
       ],
     },
@@ -125,13 +127,18 @@ export const config: DocsAppsConfig = {
       storageKey: 'sedana-wa-portal-docs-dev',
       modules: [
         { id: 'm-hub', title: 'Hub webhook + router SEDANA', trackInV1: true },
-        { id: 'm-tenant', title: 'Registre clients (tenants)', trackInV1: true },
+        { id: 'm-gateway', title: 'Gateway dialog360 (:4310)', trackInV1: true },
+        { id: 'm-consent', title: 'Consentement CGU (/wa/consent)', trackInV1: true },
+        { id: 'm-lang', title: 'Choix langue FR / EN', trackInV1: true },
+        { id: 'm-tenant', title: 'Registre clients (tenants + liens)', trackInV1: true },
         { id: 'm-session', title: 'Sessions WhatsApp multi-client', trackInV1: true },
-        { id: 'm-global-menu', title: 'GLOBAL MENU + menu établissement', trackInV1: true },
+        { id: 'm-plus', title: 'SEDANA PLUS + portal PWA', trackInV1: true },
         { id: 'm-forward', title: 'Forward HTTP vers backends', trackInV1: true },
-        { id: 'm-portal', title: 'Portal admin SEDANA (CRUD tenants)', trackInV1: false },
+        { id: 'm-outbound', title: 'API outbound + fenêtre 24h', trackInV1: true },
+        { id: 'm-portal', title: 'Portal admin Odoo (CRUD tenants)', trackInV1: true },
         { id: 'm-360', title: '360dialog production (waba-v2)', trackInV1: true },
         { id: 'm-tunnel', title: 'Cloudflare Tunnel sedana.cc', trackInV1: true },
+        { id: 'm-meteo', title: 'Tenant METEO (plus_weather_wa)', trackInV1: true },
         { id: 'm-billing', title: 'Suivi conso / templates Meta', trackInV1: false },
         { id: 'm-multi-waba', title: 'Multi-numéros WABA', trackInV1: false },
       ],

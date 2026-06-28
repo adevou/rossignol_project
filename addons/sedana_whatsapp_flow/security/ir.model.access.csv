@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sedana_wa_flow_manager,sedana.wa.flow.manager,model_sedana_wa_flow,rossignol_booking.group_rossignol_manager,1,1,1,1
+access_sedana_wa_flow_designer,sedana.wa.flow.designer,model_sedana_wa_flow,sedana_whatsapp_flow.group_wa_flow_designer,1,1,1,1
+access_sedana_wa_flow_step_manager,sedana.wa.flow.step.manager,model_sedana_wa_flow_step,rossignol_booking.group_rossignol_manager,1,1,1,1
+access_sedana_wa_flow_step_designer,sedana.wa.flow.step.designer,model_sedana_wa_flow_step,sedana_whatsapp_flow.group_wa_flow_designer,1,1,1,1
+access_sedana_wa_flow_transition_manager,sedana.wa.flow.transition.manager,model_sedana_wa_flow_transition,rossignol_booking.group_rossignol_manager,1,1,1,1
+access_sedana_wa_flow_transition_designer,sedana.wa.flow.transition.designer,model_sedana_wa_flow_transition,sedana_whatsapp_flow.group_wa_flow_designer,1,1,1,1
+access_sedana_wa_flow_outbound_manager,sedana.wa.flow.outbound.manager,model_sedana_wa_flow_outbound,rossignol_booking.group_rossignol_manager,1,1,1,1
+access_sedana_wa_flow_outbound_designer,sedana.wa.flow.outbound.designer,model_sedana_wa_flow_outbound,sedana_whatsapp_flow.group_wa_flow_designer,1,1,1,1

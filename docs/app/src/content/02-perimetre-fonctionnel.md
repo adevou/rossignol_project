@@ -4,9 +4,9 @@
 
 | Salle | Capacité | Tarif/heure | Équipements |
 |-------|----------|-------------|-------------|
-| **Salle De Bain** | 1 – 6 pers. | 15 000 FCFA | 2 micros, 1 TV, 1 tablette, 1 clim |
-| **Salle Piste** | 7 – 12 pers. | 25 000 FCFA | 2 micros, 1 TV, 1 tablette, 1 clim |
-| **Salle Disco** | 11 – 30 pers. | 40 000 FCFA | 2 micros, 2 TV, 1 tablette, 2 clim |
+| **Salle De Bain** | 1 - 6 pers. | 15 000 FCFA | 2 micros, 1 TV, 1 tablette, 1 clim |
+| **Salle Piste** | 7 - 12 pers. | 25 000 FCFA | 2 micros, 1 TV, 1 tablette, 1 clim |
+| **Salle Disco** | 11 - 30 pers. | 40 000 FCFA | 2 micros, 2 TV, 1 tablette, 2 clim |
 
 ## Module de configuration (back-office Odoo)
 
@@ -22,7 +22,7 @@
 
 - Horaires d'ouverture par jour de la semaine (`rossignol.disponibilite`)
 - Blocage de créneaux spécifiques
-- Fermetures exceptionnelles (`rossignol.fermeture`) — par salle ou générales
+- Fermetures exceptionnelles (`rossignol.fermeture`) - par salle ou générales
 
 ### Circonstances de réservation
 
@@ -35,7 +35,7 @@ Types pré-configurés : Anniversaire, Afterwork, Team Building, Date, EVJF, EVJ
 | Champ | Obligatoire | Validation |
 |-------|-------------|------------|
 | Prénoms | Oui | Min. 2 caractères |
-| Nom | Non | — |
+| Nom | Non | - |
 | Email | Oui | Format email valide |
 | Téléphone | Oui | Format +228 (Togo) |
 
@@ -57,7 +57,7 @@ Types pré-configurés : Anniversaire, Afterwork, Team Building, Date, EVJF, EVJ
 | Confirmation / annulation | Actions Odoo + API admin | ✅ |
 | Historique client | Modèle `rossignol.client` + vues | ✅ |
 | Statistiques d'occupation | Pivot & graph Odoo | ✅ |
-| Export Excel/PDF | — | ❌ À faire |
+| Export Excel/PDF | - | ❌ À faire |
 | Notifications email/SMS | SEED Messages (`rossignol.seed.messages`) | ✅ |
 
 ## États d'une réservation

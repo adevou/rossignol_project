@@ -26,23 +26,30 @@ class WhatsAppEntryController(http.Controller):
         config = Baileys._config()
         cloud_cfg = Cloud._config()
         ICP = request.env['ir.config_parameter'].sudo()
-        Tenant = request.env['sedana.whatsapp.tenant'].sudo()
+        Client = request.env['sedana.whatsapp.client'].sudo()
 
         status = Baileys.probe_status() or {}
-        rossignol = Tenant.get_by_code('ROSSIGNOL')
+        rossignol = Client.get_local()
+        provider = config.get('whatsapp_provider') or 'baileys'
 
-        cloud_active = bool(cloud_cfg.get('enabled') and cloud_cfg.get('api_key'))
-        baileys_connected = bool(config.get('enabled') and status.get('connected'))
+        hub_active = provider == 'wa_hub' and bool(
+            config.get('hub_api_url') and rossignol and rossignol.get_hub_outbound_api_key(),
+        )
+        cloud_active = provider == 'cloud_360' and bool(
+            cloud_cfg.get('enabled') and cloud_cfg.get('api_key'),
+        )
+        baileys_connected = provider == 'baileys' and bool(
+            config.get('enabled') and status.get('connected'),
+        )
 
-        enabled = cloud_active or config.get('enabled')
-        connected = cloud_active or baileys_connected
+        enabled = hub_active or cloud_active or config.get('enabled')
+        connected = hub_active or cloud_active or baileys_connected
 
         waba_phone = (
-            os.environ.get('WHATSAPP_CLOUD_PHONE', '').strip()
-            or ICP.get_param(f'{PARAM_PREFIX}whatsapp_phone', '')
+            ICP.get_param(f'{PARAM_PREFIX}whatsapp_phone', '')
             or DEFAULT_WABA_PHONE
         )
-        if cloud_active:
+        if hub_active or cloud_active:
             phone = waba_phone
         elif baileys_connected:
             phone = status.get('phone') or waba_phone
@@ -53,18 +60,26 @@ class WhatsAppEntryController(http.Controller):
         if digits.startswith('00'):
             digits = digits[2:]
 
-        prefill = 'ROSSIGNOL MENU'
+        prefill = 'PLUS'
         wa_url = ''
         if digits:
             wa_url = f'https://wa.me/{digits}?text={urllib.parse.quote(prefill)}'
 
         trigger_phrases = [
             {
-                'text': 'ROSSIGNOL MENU',
-                'label': 'Démarrer la session',
+                'text': 'PLUS',
+                'label': 'SEDANA PLUS',
                 'description': (
-                    'Ouvre la session Rossignol Karaoké sur WhatsApp '
-                    '(message pré-rempli par le QR code).'
+                    'Affiche le portail SEDANA PLUS : établissements disponibles '
+                    'et commandes d\'accès.'
+                ),
+            },
+            {
+                'text': 'ROSKA',
+                'label': 'Accéder à Rossignol',
+                'description': (
+                    'Ouvre directement le menu Rossignol Karaoké '
+                    '(code établissement).'
                 ),
             },
             {
@@ -97,32 +112,50 @@ class WhatsAppEntryController(http.Controller):
             {
                 'number': '2',
                 'label': 'Voir les salles',
-                'description': 'Liste des salles disponibles et tarifs.',
+                'description': (
+                    'Catalogue avec photo de chaque salle, capacité, tarif et équipements.'
+                ),
             },
             {
                 'number': '3',
-                'label': 'Menu / Aide',
-                'description': 'Réaffiche le menu numéroté à tout moment.',
+                'label': 'Suivre ma réservation',
+                'description': (
+                    'Consultez le statut de vos réservations. '
+                    'Si le paiement est en attente, un lien Mobile Money est généré.'
+                ),
             },
             {
                 'number': '4',
+                'label': 'Venir à Rossignol',
+                'description': (
+                    'Envoie la localisation GPS et un lien Google Maps '
+                    '(message type location 360dialog).'
+                ),
+            },
+            {
+                'number': '5',
                 'label': 'Payer une réservation',
                 'description': (
-                    'Tapez *PAYER* ou *PAYER RES/2026/00001* — le créneau est revérifié '
+                    'Tapez *PAYER* ou *PAYER RES/2026/00001* - le créneau est revérifié '
                     'avant l\'envoi du lien Mobile Money.'
                 ),
             },
             {
                 'number': '0',
                 'label': 'Menu global SEDANA',
-                'description': 'Tapez *GLOBAL MENU* pour changer d\'établissement.',
+                'description': 'Tapez *PLUS* pour changer d\'établissement.',
             },
         ]
 
         return success_response({
             'enabled': enabled,
             'connected': connected,
-            'channel': 'cloud' if cloud_active else ('baileys' if baileys_connected else 'none'),
+            'channel': (
+                'hub' if hub_active
+                else 'cloud' if cloud_active
+                else 'baileys' if baileys_connected
+                else 'none'
+            ),
             'phone': phone,
             'wa_url': wa_url,
             'prefill_message': prefill,

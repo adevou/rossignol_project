@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="wa_flow_rossignol_main" model="sedana.wa.flow">
+            <field name="name">Rossignol - Réservation WhatsApp</field>
+            <field name="code">ROSSIGNOL_MAIN</field>
+            <field name="client_code">ROSSIGNOL</field>
+            <field name="version">1.0.0</field>
+            <field name="is_published" eval="True"/>
+            <field name="use_flow_engine" eval="False"/>
+            <field name="description">Parcours USSD-style du bot Rossignol : menu, réservation, catalogue, suivi et paiement.</field>
+        </record>
+
+        <!-- Étapes -->
+        <record id="wa_step_start" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">start</field>
+            <field name="name">Départ</field>
+            <field name="step_type">start</field>
+            <field name="session_state">idle</field>
+            <field name="pos_x">40</field>
+            <field name="pos_y">200</field>
+            <field name="wait_for_input" eval="False"/>
+        </record>
+
+        <record id="wa_step_intro" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">tenant_intro</field>
+            <field name="name">Accueil Rossignol</field>
+            <field name="step_type">message</field>
+            <field name="session_state">tenant_intro</field>
+            <field name="action_code">show_tenant_intro</field>
+            <field name="pos_x">320</field>
+            <field name="pos_y">200</field>
+        </record>
+
+        <record id="wa_step_menu" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">tenant_menu</field>
+            <field name="name">Menu principal</field>
+            <field name="step_type">menu</field>
+            <field name="session_state">tenant_menu</field>
+            <field name="action_code">show_tenant_menu</field>
+            <field name="input_mode">digit</field>
+            <field name="pos_x">600</field>
+            <field name="pos_y">200</field>
+        </record>
+
+        <record id="wa_step_otp" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">awaiting_otp</field>
+            <field name="name">Vérification OTP</field>
+            <field name="step_type">input</field>
+            <field name="session_state">awaiting_otp</field>
+            <field name="action_code">verify_otp</field>
+            <field name="input_mode">otp</field>
+            <field name="pos_x">920</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_salle" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_salle</field>
+            <field name="name">Choix salle</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_salle</field>
+            <field name="action_code">fetch_salles</field>
+            <field name="input_mode">dynamic_list</field>
+            <field name="pos_x">1200</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_date" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_date</field>
+            <field name="name">Choix date</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_date</field>
+            <field name="action_code">fetch_dates</field>
+            <field name="input_mode">dynamic_list</field>
+            <field name="pos_x">1480</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_time" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_time</field>
+            <field name="name">Choix heure</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_time</field>
+            <field name="action_code">fetch_times</field>
+            <field name="input_mode">dynamic_list</field>
+            <field name="pos_x">1760</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_duration" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_duration</field>
+            <field name="name">Choix durée</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_duration</field>
+            <field name="action_code">fetch_durations</field>
+            <field name="input_mode">dynamic_list</field>
+            <field name="pos_x">2040</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_persons" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_persons</field>
+            <field name="name">Nombre de personnes</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_persons</field>
+            <field name="input_mode">digit</field>
+            <field name="pos_x">2320</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_name" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">choose_name</field>
+            <field name="name">Prénom client</field>
+            <field name="step_type">input</field>
+            <field name="session_state">choose_name</field>
+            <field name="input_mode">text</field>
+            <field name="pos_x">2600</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_recap" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">recap</field>
+            <field name="name">Récapitulatif</field>
+            <field name="step_type">menu</field>
+            <field name="session_state">recap</field>
+            <field name="action_code">confirm_booking</field>
+            <field name="input_mode">digit</field>
+            <field name="pos_x">2880</field>
+            <field name="pos_y">40</field>
+        </record>
+
+        <record id="wa_step_catalog" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">salles_catalog</field>
+            <field name="name">Catalogue salles</field>
+            <field name="step_type">action</field>
+            <field name="action_code">show_salles_catalog</field>
+            <field name="pos_x">920</field>
+            <field name="pos_y">360</field>
+            <field name="wait_for_input" eval="False"/>
+        </record>
+
+        <record id="wa_step_follow" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">follow_reservation</field>
+            <field name="name">Suivi réservation</field>
+            <field name="step_type">input</field>
+            <field name="session_state">follow_reservation</field>
+            <field name="action_code">follow_reservation</field>
+            <field name="pos_x">920</field>
+            <field name="pos_y">520</field>
+        </record>
+
+        <record id="wa_step_venue" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">venue_location</field>
+            <field name="name">Venir à Rossignol</field>
+            <field name="step_type">action</field>
+            <field name="session_state">awaiting_user_location</field>
+            <field name="action_code">send_venue_location</field>
+            <field name="pos_x">920</field>
+            <field name="pos_y">840</field>
+            <field name="wait_for_input" eval="True"/>
+        </record>
+
+        <record id="wa_step_payment" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">payment</field>
+            <field name="name">Paiement</field>
+            <field name="step_type">action</field>
+            <field name="session_state">awaiting_payment</field>
+            <field name="action_code">start_payment</field>
+            <field name="pos_x">920</field>
+            <field name="pos_y">680</field>
+        </record>
+
+        <record id="wa_step_hub" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">back_hub</field>
+            <field name="name">Retour SEDANA PLUS</field>
+            <field name="step_type">action</field>
+            <field name="action_code">release_to_hub</field>
+            <field name="pos_x">600</field>
+            <field name="pos_y">520</field>
+            <field name="wait_for_input" eval="False"/>
+        </record>
+
+        <record id="wa_step_end" model="sedana.wa.flow.step">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="key">completed</field>
+            <field name="name">Terminé</field>
+            <field name="step_type">end</field>
+            <field name="session_state">completed</field>
+            <field name="pos_x">3160</field>
+            <field name="pos_y">200</field>
+            <field name="wait_for_input" eval="False"/>
+        </record>
+
+        <!-- Messages menu principal -->
+        <record id="wa_out_menu_fr" model="sedana.wa.flow.outbound">
+            <field name="step_id" ref="wa_step_menu"/>
+            <field name="sequence">10</field>
+            <field name="lang">fr</field>
+            <field name="msg_type">text</field>
+            <field name="body">*Menu Rossignol Karaoké*
+*1* -- Réserver une salle
+*2* -- Voir les salles
+*3* -- Suivre ma réservation
+*4* -- Venir à Rossignol (localisation)
+*5* -- Payer
+*0* -- Menu SEDANA PLUS</field>
+        </record>
+
+        <!-- Transitions -->
+        <record id="wa_trans_start_intro" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_start"/>
+            <field name="to_step_id" ref="wa_step_intro"/>
+            <field name="trigger_type">default</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_intro_menu" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_intro"/>
+            <field name="to_step_id" ref="wa_step_menu"/>
+            <field name="trigger_type">any</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_menu_book" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_salle"/>
+            <field name="label">1 Réserver</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">1</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_menu_catalog" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_catalog"/>
+            <field name="label">2 Salles</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">2</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="wa_trans_menu_follow" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_follow"/>
+            <field name="label">3 Suivi</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">3</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="wa_trans_menu_venue" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_venue"/>
+            <field name="label">4 Venir</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">4</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="wa_trans_menu_pay" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_payment"/>
+            <field name="label">5 Payer</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">5</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="wa_trans_menu_hub" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_menu"/>
+            <field name="to_step_id" ref="wa_step_hub"/>
+            <field name="label">0 PLUS</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">0</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="wa_trans_catalog_menu" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_catalog"/>
+            <field name="to_step_id" ref="wa_step_menu"/>
+            <field name="trigger_type">action_ok</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_otp_salle" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_otp"/>
+            <field name="to_step_id" ref="wa_step_salle"/>
+            <field name="trigger_type">action_ok</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_salle_date" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_salle"/>
+            <field name="to_step_id" ref="wa_step_date"/>
+            <field name="trigger_type">digit</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_date_time" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_date"/>
+            <field name="to_step_id" ref="wa_step_time"/>
+            <field name="trigger_type">digit</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_time_duration" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_time"/>
+            <field name="to_step_id" ref="wa_step_duration"/>
+            <field name="trigger_type">digit</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_duration_persons" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_duration"/>
+            <field name="to_step_id" ref="wa_step_persons"/>
+            <field name="trigger_type">digit</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_persons_name" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_persons"/>
+            <field name="to_step_id" ref="wa_step_name"/>
+            <field name="trigger_type">any</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_name_recap" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_name"/>
+            <field name="to_step_id" ref="wa_step_recap"/>
+            <field name="trigger_type">any</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_recap_end" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_recap"/>
+            <field name="to_step_id" ref="wa_step_end"/>
+            <field name="label">1 Confirmer</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">1</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_recap_menu" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_recap"/>
+            <field name="to_step_id" ref="wa_step_menu"/>
+            <field name="label">2 Annuler</field>
+            <field name="trigger_type">digit</field>
+            <field name="trigger_value">2</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="wa_trans_follow_menu" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_follow"/>
+            <field name="to_step_id" ref="wa_step_menu"/>
+            <field name="trigger_type">default</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="wa_trans_payment_menu" model="sedana.wa.flow.transition">
+            <field name="flow_id" ref="wa_flow_rossignol_main"/>
+            <field name="from_step_id" ref="wa_step_payment"/>
+            <field name="to_step_id" ref="wa_step_menu"/>
+            <field name="trigger_type">action_ok</field>
+            <field name="sequence">10</field>
+        </record>
+    </data>
+</odoo>

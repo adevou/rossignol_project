@@ -217,7 +217,7 @@ export class BaileysLinkPanelField extends Component {
             this._applyPayload(result);
             await this._syncRecord(result);
             this._startPolling();
-            this.notification.add("Session réinitialisée — nouveau QR en cours.", { type: "success" });
+            this.notification.add("Session réinitialisée - nouveau QR en cours.", { type: "success" });
         } catch (error) {
             this.state.error = error.message || "Erreur lors de la réinitialisation.";
             this.notification.add(this.state.error, { type: "danger" });
@@ -259,7 +259,7 @@ export class BaileysLinkPanelField extends Component {
             this._applyPayload(result);
             this.state.activeTab = "code";
             await this._syncRecord(result);
-            this.notification.add("Code généré — saisissez-le dans WhatsApp.", { type: "success" });
+            this.notification.add("Code généré - saisissez-le dans WhatsApp.", { type: "success" });
         } catch (error) {
             this.state.error = error.message || "Erreur lors de la génération du code.";
             this.notification.add(this.state.error, { type: "danger" });

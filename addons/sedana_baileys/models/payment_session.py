@@ -88,7 +88,7 @@ class PaymentSession(models.Model):
                 f"À bientôt chez ROSSIGNOL !",
             )
         else:
-            self.env['sedana.baileys.client'].send_text(
+            self.env['sedana.whatsapp.outbound'].send_text(
                 self.phone,
                 f"Paiement reçu ! Votre réservation *{reservation.reference}* est confirmée.\n"
                 f"Salle : {reservation.salle_id.name}\n"
@@ -234,7 +234,34 @@ class PaymentSession(models.Model):
         }
 
     @api.model
+    def complete_hub_payment_webhook(self, data):
+        """Confirmation paiement depuis le hub SEDANA (PayGate central)."""
+        ref = (data.get('payment_reference') or '').strip()
+        if not ref:
+            raise ValidationError('payment_reference requis')
+        payment = self.sudo().search([('reference', '=', ref)], limit=1)
+        if not payment:
+            raise ValidationError('Paiement introuvable')
+        if payment.state == 'paid':
+            return {'confirmed': True, 'reference': ref, 'already_paid': True}
+        if payment.state != 'pending':
+            raise ValidationError('Ce paiement n\'est plus en attente')
+
+        method = (data.get('payment_method') or 'flooz').strip().lower()
+        if method not in ('flooz', 'tmoney'):
+            method = 'flooz'
+        payer_phone = (data.get('payer_phone') or payment.phone or '').strip()
+        payment.action_confirm_payment(method, payer_phone=payer_phone or None)
+        return {
+            'confirmed': True,
+            'reference': ref,
+            'reservation_reference': payment.reservation_id.reference,
+        }
+
+    @api.model
     def cron_expire_payments(self):
+        if not self.env['sedana.baileys.client'].proactive_messages_enabled():
+            return
         now = fields.Datetime.now()
         payments = self.search([
             ('state', '=', 'pending'),
@@ -247,7 +274,7 @@ class PaymentSession(models.Model):
             msg = (
                 f"Le lien de paiement pour *{ref}* a expiré.\n"
                 f"Le créneau sera revérifié si vous retapez *PAYER {ref}*.\n"
-                "Ou *4* depuis le menu pour payer une réservation."
+                "Ou *5* depuis le menu pour payer une réservation."
             )
             if wa_session:
                 if wa_session.state == 'payment_pending':
@@ -258,4 +285,4 @@ class PaymentSession(models.Model):
                     })
                 wa_session._send_text(msg)
             else:
-                self.env['sedana.baileys.client'].send_text(payment.phone, msg)
+                self.env['sedana.whatsapp.outbound'].send_text(payment.phone, msg)

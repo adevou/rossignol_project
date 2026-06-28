@@ -12,7 +12,7 @@
               sequence="90"/>
 
     <menuitem id="menu_sedana_baileys_settings"
-              name="WhatsApp Pro"
+              name="Configuration WhatsApp"
               parent="menu_sedana_baileys_root"
               action="action_sedana_baileys_settings"
               sequence="5"/>
@@ -22,4 +22,10 @@
               parent="menu_sedana_baileys_root"
               action="action_sedana_otp_verification"
               sequence="10"/>
+
+    <menuitem id="menu_sedana_whatsapp_client"
+              name="Lieu &amp; parcours"
+              parent="menu_sedana_baileys_root"
+              action="action_sedana_whatsapp_client"
+              sequence="15"/>
 </odoo>

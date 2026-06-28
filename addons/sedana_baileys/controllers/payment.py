@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import hashlib
+import hmac
 import json
 
 from odoo import http
@@ -14,6 +16,35 @@ from odoo.addons.sedana_baileys.models.public_errors import payment_error
 
 
 class PaymentController(http.Controller):
+
+    def _hub_api_keys(self):
+        client = request.env['sedana.whatsapp.client'].sudo().get_local()
+        if not client:
+            return []
+        keys = list(client.hub_api_key_ids.filtered('active').mapped('api_key'))
+        legacy = (client.hub_api_key or '').strip()
+        if legacy and legacy not in keys:
+            keys.append(legacy)
+        return [k for k in keys if k]
+
+    def _verify_hub_signature(self, body_bytes):
+        signature = (request.httprequest.headers.get('X-Hub-Signature') or '').strip()
+        if not signature:
+            return False
+        for key in self._hub_api_keys():
+            expected = 'sha256=' + hmac.new(
+                key.encode('utf-8'), body_bytes, hashlib.sha256,
+            ).hexdigest()
+            if hmac.compare_digest(signature, expected):
+                return True
+        return False
+
+    def _authorize_hub_callback(self, body_bytes):
+        api_key = (request.httprequest.headers.get('X-API-Key') or '').strip()
+        client = request.env['sedana.whatsapp.client'].sudo().get_local()
+        if client and client.is_hub_api_key_valid(api_key):
+            return True
+        return self._verify_hub_signature(body_bytes)
 
     @http.route('/api/v1/payments/<path:reference>', type='http', auth='none', methods=['GET'], csrf=False, cors='*')
     @handle_exceptions
@@ -122,3 +153,37 @@ class PaymentController(http.Controller):
             'payment': payment.to_dict(),
             'message': 'Paiement confirmé. Votre réservation est validée.',
         })
+
+    @http.route(
+        '/api/v1/payments/verified',
+        type='http',
+        auth='none',
+        methods=['POST', 'OPTIONS'],
+        csrf=False,
+        cors='*',
+    )
+    @handle_exceptions
+    def payment_verified_webhook(self):
+        if request.httprequest.method == 'OPTIONS':
+            return request.make_response('', headers=[
+                ('Access-Control-Allow-Origin', '*'),
+                ('Access-Control-Allow-Methods', 'POST, OPTIONS'),
+                ('Access-Control-Allow-Headers', 'Content-Type, X-API-Key, X-Hub-Signature, X-Tenant-Code'),
+            ])
+
+        body_bytes = request.httprequest.data or b''
+        if not self._authorize_hub_callback(body_bytes):
+            return error_response('Non autorisé', 401, code='UNAUTHORIZED')
+
+        try:
+            data = json.loads(body_bytes.decode('utf-8') or '{}')
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return error_response('Corps de requête JSON invalide', 400)
+
+        Payment = request.env['sedana.payment.session'].sudo()
+        try:
+            result = Payment.complete_hub_payment_webhook(data)
+        except ValidationError as exc:
+            return error_response(payment_error(exc), 400, 'PAYMENT_WEBHOOK_FAILED')
+
+        return success_response(result, message='Paiement confirmé via hub')

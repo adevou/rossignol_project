@@ -25,7 +25,7 @@ services:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-in-production}
       - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
       - JWT_EXPIRATION_HOURS=${JWT_EXPIRATION_HOURS:-24}
-      # SEED Messages (SMS + Email) — https://messages.seed.tg/developers/endpoints
+      # SEED Messages (SMS + Email) - https://messages.seed.tg/developers/endpoints
       - SEED_MESSAGES_ENABLED=${SEED_MESSAGES_ENABLED:-false}
       - SEED_MESSAGES_API_URL=${SEED_MESSAGES_API_URL:-https://api-messages.seed.tg}
       - SEED_MESSAGES_API_KEY=${SEED_MESSAGES_API_KEY:-}
@@ -44,19 +44,18 @@ services:
       - BAILEYS_ENABLED=${BAILEYS_ENABLED:-false}
       - BAILEYS_SERVICE_URL=http://baileys:3002
       - BAILEYS_API_KEY=${BAILEYS_API_KEY:-change-me-baileys-key}
-      - WHATSAPP_CLOUD_ENABLED=${WHATSAPP_CLOUD_ENABLED:-false}
-      - WHATSAPP_CLOUD_API_KEY=${WHATSAPP_CLOUD_API_KEY:-}
-      - WHATSAPP_CLOUD_API_BASE=${WHATSAPP_CLOUD_API_BASE:-https://waba-sandbox.360dialog.io}
-      - WHATSAPP_CLOUD_VERIFY_TOKEN=${WHATSAPP_CLOUD_VERIFY_TOKEN:-rossignol-cloud}
-      - WHATSAPP_CLOUD_PHONE=${WHATSAPP_CLOUD_PHONE:-+22870422148}
-      - PUBLIC_WA_API_URL=${PUBLIC_WA_API_URL:-https://wa-api.sedana.cc}
-      - PUBLIC_WA_PORTAL_URL=${PUBLIC_WA_PORTAL_URL:-https://wa-portal.sedana.cc}
-      - WA_HUB_ADMIN_API_KEY=${WA_HUB_ADMIN_API_KEY:-change-me-wa-hub-admin-key}
+      - WHATSAPP_PROVIDER=${WHATSAPP_PROVIDER:-wa_hub}
+      - WA_HUB_API_URL=${WA_HUB_API_URL:-https://wa-api.sedana.cc}
+      - WA_HUB_TENANT_CODE=${WA_HUB_TENANT_CODE:-ROSSIGNOL}
+      - PLUS_OTP_SUBSCRIBED=${PLUS_OTP_SUBSCRIBED:-true}
+      - PLUS_OTP_WEB_URL=${PLUS_OTP_WEB_URL:-https://rossignol.sedana.cc}
+      - ROSSIGNOL_BACKEND_API_KEY=${ROSSIGNOL_BACKEND_API_KEY:-}
+
       - BOOKING_OTP_REQUIRED=${BOOKING_OTP_REQUIRED:-true}
       - BOOKING_PUBLIC_URL=${BOOKING_PUBLIC_URL:-http://localhost:3000/reservation}
       - BOOKING_PAYMENT_URL=${BOOKING_PAYMENT_URL:-http://localhost:3000/paiement}
       - ODOO_PUBLIC_URL=${ODOO_PUBLIC_URL:-http://localhost:4300}
-      # PayGateGlobal (Flooz / T-Money) — guide sedana_paygate
+      # PayGateGlobal (Flooz / T-Money) - guide sedana_paygate
       - PAYGATE_ENABLED=${PAYGATE_ENABLED:-true}
       - PAYGATE_AUTH_TOKEN=${PAYGATE_AUTH_TOKEN:-}
       - PAYGATE_MODE=${PAYGATE_MODE:-production}
@@ -101,6 +100,8 @@ services:
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
+      # Isole le cache Next.js du dossier hôte (évite CSS/JS cassés après build local)
+      - frontend_next_cache:/app/.next
 
   # Documentation portal (Vite + docs-apps)
   docs:
@@ -152,7 +153,7 @@ services:
     volumes:
       - baileys-auth:/data/auth
 
-  # Tunnel Cloudflare — nommé (token) ou quick (trycloudflare) en secours
+  # Tunnel Cloudflare - nommé (token) ou quick (trycloudflare) en secours
   cloudflared:
     build:
       context: ./services/cloudflared
@@ -166,12 +167,15 @@ services:
         condition: service_started
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    extra_hosts:
+      # Hub wa-hub-sedana exposé sur le port hôte 4310 (même machine)
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./config/cloudflared:/etc/cloudflared:ro
     profiles:
       - tunnel
 
-  # WebSocket temps réel — créneaux (token signé + Redis)
+  # WebSocket temps réel - créneaux (token signé + Redis)
   creneaux-ws:
     build:
       context: ./services/creneaux-ws
@@ -198,7 +202,7 @@ services:
       - redis-data:/data
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-rossignol-redis-2025}
 
-  # Nginx Reverse Proxy (Production — docker compose --profile production up)
+  # Nginx Reverse Proxy (Production - docker compose --profile production up)
   nginx:
     profiles:
       - production
@@ -237,6 +241,7 @@ volumes:
   odoo-filestore:
   dev-app-db:
   frontend_node_modules:
+  frontend_next_cache:
   docs_node_modules:
   wa_portal_docs_node_modules:
   redis-data:

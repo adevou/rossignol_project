@@ -59,10 +59,10 @@ flowchart TD
 
 Un dashboard SPA Next.js est prévu mais **non développé**. L'API est prête :
 
-- `GET /api/v1/admin/dashboard` — statistiques
-- `GET /api/v1/admin/reservations` — liste paginée
-- `POST /api/v1/admin/reservations/{id}/confirm` — confirmer
-- `POST /api/v1/admin/reservations/{id}/cancel` — annuler
+- `GET /api/v1/admin/dashboard` - statistiques
+- `GET /api/v1/admin/reservations` - liste paginée
+- `POST /api/v1/admin/reservations/{id}/confirm` - confirmer
+- `POST /api/v1/admin/reservations/{id}/cancel` - annuler
 
 ## Charte graphique (frontend)
 
